@@ -485,10 +485,10 @@ function buildMap(){
 /* VotesStore: שני מימושים מאחורי דגל אחד.
    REMOTE_VOTES=false (ברירת מחדל, וכך באתר החי): הצבעה אישית במכשיר בלבד, localStorage.
    המימוש המשותף הוא הכנה בלבד: אין לו כתובת שרת באתר, והוא נבדק רק מול mock מקומי (#demo-votes). */
-/* כבוי כברירת מחדל. נדלק רק אם הדף מגדיר במפורש window.GoaTripConfig = {remoteVotes:{enabled:true, base, castPath, tallyPath, params, apiKey}}.
+/* כבוי כברירת מחדל. נדלק רק אם הדף מגדיר במפורש window.GoaTripConfig = {remoteVotes:{enabled:true, base, castPath, tallyPath, minePath, params, apiKey}}.
    באתר אין הגדרה כזו, ולכן ההצבעה באתר החי נשארת אישית במכשיר. */
 var REMOTE_CFG=(window.GoaTripConfig&&window.GoaTripConfig.remoteVotes)||null;
-var REMOTE_VOTES=!!(REMOTE_CFG&&REMOTE_CFG.enabled===true&&REMOTE_CFG.base&&REMOTE_CFG.castPath&&REMOTE_CFG.tallyPath);
+var REMOTE_VOTES=!!(REMOTE_CFG&&REMOTE_CFG.enabled===true&&REMOTE_CFG.base&&REMOTE_CFG.castPath&&REMOTE_CFG.tallyPath&&REMOTE_CFG.minePath);
 var VotesStore={
  local:function(){
   var KEY='goa27trip_votes';
@@ -505,6 +505,7 @@ var VotesStore={
  remote:function(cfg){
   var f=cfg.fetchImpl||window.fetch.bind(window);
   var P=cfg.params||{code:'code',decision:'decision',option:'option'}; /* שמות הפרמטרים בצד השרת */
+  function gated(path,code,decision){var b={};b[P.code]=String(code);b[P.decision]=decision;return rpc(path,b).then(function(res){if(!res||res.ok===false){var e=new Error('remote-403');e.detail=res&&res.error;throw e;}return res;});}
   function rpc(name,body){
    return f(cfg.base+'/'+name,{method:'POST',headers:{'apikey':cfg.apiKey,'Authorization':'Bearer '+cfg.apiKey,'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){if(!r.ok)return r.text().then(function(t){var e=new Error('remote-'+r.status);e.detail=t;throw e;});return r.json();});
@@ -512,8 +513,9 @@ var VotesStore={
   return {
    kind:'remote',shared:true,
    cast:function(code,decision,opt){var b={};b[P.code]=String(code);b[P.decision]=decision;b[P.option]=opt==null?null:String(opt);return rpc(cfg.castPath,b).then(function(res){if(res&&res.ok===false){var e=new Error('remote-403');e.detail=res.error;throw e;}return res;});},
-   /* מחזיר {per_family:[{family, option}], totals:{option:count}} */
-   tally:function(decision){var b={};b[P.decision]=decision;return rpc(cfg.tallyPath,b);}
+   /* שתי הקריאות דורשות קוד משפחה תקף. tally מחזיר {ok, totals:{option:count}} בלבד; mine מחזיר את הבחירה של המשפחה עצמה */
+   tally:function(code,decision){return gated(cfg.tallyPath,code,decision);},
+   mine:function(code,decision){return gated(cfg.minePath,code,decision);}
   };
  }
 };
@@ -576,38 +578,46 @@ function buildSharedVote(cfg){
  var s=h('section',{id:'trip-vote',cls:'card tp'});
  s.appendChild(h('h2',{text:'🗳️ מצביעים על ההחלטות הפתוחות'}));
  s.appendChild(h('p',{cls:'tp-local',text:'הצבעה משותפת למשפחות'}));
- s.appendChild(h('p',{cls:'tp-sub',text:'כל משפחה מצביעה עם הקוד שקיבלה מהמארגן. כולם רואים את הבחירה של כל משפחה ואת הסיכום. שום דבר לא מוזמן.'}));
+ s.appendChild(h('p',{cls:'tp-sub',text:'כל משפחה מצביעה עם הקוד שקיבלה מהמארגן, ורואה את הבחירה שלה ואת מספר הקולות לכל אפשרות. שום דבר לא מוזמן.'}));
  var code='';try{code=sessionStorage.getItem('goa27trip_code')||'';}catch(e){}
- var myFamily=null;
  var inp=h('input',{type:'text',id:'tp-vote-code',autocomplete:'off',dir:'ltr',value:code,attrs:{'aria-describedby':'tp-vote-msg'}});
  var msg=h('p',{cls:'tp-err',id:'tp-vote-msg',attrs:{role:'alert'}});
  var who=h('p',{cls:'tp-note',attrs:{role:'status'}});
  function fail(t){msg.textContent=t;inp.setAttribute('aria-invalid','true');inp.focus();}
  function errText(e){return e.message==='remote-403'?'הקוד לא מוכר. בודקים שוב מול המארגן.':(/^remote-4/.test(e.message)?'הבקשה לא התקבלה. נסו שוב.':'אין חיבור כרגע - ההצבעה לא נשמרה. נסו שוב בעוד רגע.');}
- var save=h('button',{type:'button',text:'שמירת הקוד בטלפון לביקור הזה',onclick:function(){code=inp.value.trim();try{sessionStorage.setItem('goa27trip_code',code);}catch(e){}msg.textContent='';inp.removeAttribute('aria-invalid');who.textContent=code?'הקוד נשמר עד סגירת הדפדפן.':'';}});
+ var save=h('button',{type:'button',text:'שמירת הקוד בטלפון לביקור הזה',onclick:function(){code=inp.value.trim();try{sessionStorage.setItem('goa27trip_code',code);}catch(e){}msg.textContent='';inp.removeAttribute('aria-invalid');who.textContent=code?'הקוד נשמר עד סגירת הדפדפן.':'';draw();}});
  s.appendChild(h('div',{cls:'tp-box'},[h('label',{cls:'tp-lbl',htmlFor:'tp-vote-code',text:'קוד המשפחה'}),inp,h('div',{cls:'tp-row'},[save]),msg,who]));
  var body=h('div');s.appendChild(body);
+ function optName(d,o){return d.opts[+o]?d.opts[+o][0]:'?';}
  function draw(){
   var fk=focusKey();
   body.replaceChildren();
+  var c=inp.value.trim();
   DECISIONS.forEach(function(d){
    var box=h('div',{cls:'tp-dec',attrs:{role:'group','aria-label':d.q}});
    box.appendChild(h('h3',null,[d.q+' ',tagEl('o')]));
    var res=h('div',{cls:'tp-panel'});
-   store.tally(d.id).then(function(t){
-    var mine=null;(t.per_family||[]).forEach(function(p){if(myFamily&&p.family===myFamily)mine=+p.option;});
-    voteOptions(box,d,mine,function(i){
-     code=inp.value.trim();msg.textContent='';inp.removeAttribute('aria-invalid');
-     if(!code){fail('צריך להזין את קוד המשפחה קודם.');return;}
-     store.cast(code,d.id,mine===i?null:i).then(function(r){myFamily=r&&r.family||myFamily;who.textContent=myFamily?'מצביעים בתור משפחת '+myFamily:'';draw();},function(e){fail(errText(e));});
-    });
-    box.appendChild(res);
-    if(!t.per_family||!t.per_family.length){res.appendChild(h('p',{text:'עוד אין קולות בהחלטה הזו.'}));}
-    else{var ul=h('ul');t.per_family.forEach(function(p){ul.appendChild(h('li',{text:'משפחת '+p.family+': '+(d.opts[+p.option]?d.opts[+p.option][0]:'?')}));});res.appendChild(ul);
-     var tl=h('ul');Object.keys(t.totals||{}).forEach(function(o){tl.appendChild(h('li',{text:(d.opts[+o]?d.opts[+o][0]:'?')+' - '+t.totals[o]}));});res.appendChild(h('p',{cls:'tp-note',text:'סיכום:'}));res.appendChild(tl);}
-    refocus(body,fk);
-   },function(e){box.appendChild(h('p',{cls:'tp-err',text:errText(e)}));});
+   function pick(mineOpt){return function(i){
+    var cc=inp.value.trim();msg.textContent='';inp.removeAttribute('aria-invalid');
+    if(!cc){fail('צריך להזין את קוד המשפחה קודם.');return;}
+    store.cast(cc,d.id,mineOpt===i?null:i).then(function(r){if(r&&r.family)who.textContent='מצביעים בתור משפחת '+r.family;draw();},function(e){fail(errText(e));});
+   };}
    body.appendChild(box);
+   if(!c){
+    voteOptions(box,d,null,pick(null));box.appendChild(res);
+    res.appendChild(h('p',{text:'הזינו את קוד המשפחה כדי לראות את הבחירה שלכם ואת הסיכום.'}));
+    return;
+   }
+   Promise.all([store.mine(c,d.id),store.tally(c,d.id)]).then(function(arr){
+    var m=arr[0],t=arr[1],mineOpt=(m&&m.option!=null)?+m.option:null;
+    if(m&&m.family)who.textContent='מצביעים בתור משפחת '+m.family;
+    voteOptions(box,d,mineOpt,pick(mineOpt));box.appendChild(res);
+    res.appendChild(h('p',{text:mineOpt!=null?'הבחירה שלכם: '+optName(d,mineOpt):'עוד לא בחרתם.'}));
+    var keys=Object.keys((t&&t.totals)||{});
+    if(!keys.length){res.appendChild(h('p',{text:'עוד אין קולות בהחלטה הזו.'}));}
+    else{res.appendChild(h('p',{cls:'tp-note',text:'סיכום:'}));var tl=h('ul');keys.forEach(function(o){tl.appendChild(h('li',{text:optName(d,o)+' - '+t.totals[o]}));});res.appendChild(tl);}
+    refocus(body,fk);
+   },function(e){voteOptions(box,d,null,pick(null));box.appendChild(h('p',{cls:'tp-err',text:errText(e)}));});
   });
  }
  draw();

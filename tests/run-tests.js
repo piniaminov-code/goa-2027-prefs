@@ -167,21 +167,25 @@ let CURVP={width:390,height:844},SUF='';
   /* 9. Remote votes backend against the local fake RPC server */
   {const {page,ctx}=await newPage(browser);await enter(page);
    const r=await page.evaluate(async()=>{
-    const s=window.GoaVotesStore.remote({base:'http://127.0.0.1:8766/vote',castPath:'cast',tallyPath:'tally',apiKey:'test-only-not-a-key'});
+    const s=window.GoaVotesStore.remote({base:'http://127.0.0.1:8766/vote',castPath:'cast',tallyPath:'tally',minePath:'mine',apiKey:'test-only-not-a-key'});
     const out={};
     try{await s.cast('WRONG-CODE','north',1);out.wrong='accepted';}catch(e){out.wrong=e.message;}
     out.a=await s.cast('TEST-AMN-0001','north',1);
     out.b=await s.cast('TEST-GRN-0003','north',1);
     out.c=await s.cast('TEST-TPR-0002','north',2);
-    out.t=await s.tally('north');
-    await s.cast('TEST-TPR-0002','north',null);out.t2=await s.tally('north');
+    out.t=await s.tally('TEST-AMN-0001','north');out.mineC=await s.mine('TEST-TPR-0002','north');
+    await s.cast('TEST-TPR-0002','north',null);out.t2=await s.tally('TEST-GRN-0003','north');out.mineC2=await s.mine('TEST-TPR-0002','north');
+    try{await s.tally('WRONG-CODE','north');out.tallyWrong='accepted';}catch(e){out.tallyWrong=e.message;}
+    try{await s.mine('','north');out.mineWrong='accepted';}catch(e){out.mineWrong=e.message;}
     try{await s.cast('TEST-AMN-0001','north',99);out.badopt='accepted';}catch(e){out.badopt=e.message;}
     return out;});
    check('remote: wrong code rejected',r.wrong==='remote-403',r.wrong);
-   check('remote: per-family + totals returned',r.t.totals['1']===2&&r.t.totals['2']===1&&r.t.per_family.length===3,JSON.stringify(r.t));
-   check('remote: clearing a vote works',r.t2.per_family.length===2,JSON.stringify(r.t2));
+   check('remote: tally (valid code) returns per-option counts',r.t.ok===true&&r.t.totals['1']===2&&r.t.totals['2']===1,JSON.stringify(r.t));
+   check('remote: mine returns only the caller family\'s own vote',r.mineC.ok===true&&r.mineC.option==='2'&&Object.keys(r.mineC).sort().join(',')==='family,ok,option',JSON.stringify(r.mineC));
+   check('remote: clearing a vote works',JSON.stringify(r.t2.totals)==='{"1":2}'&&r.mineC2.option===null,JSON.stringify(r.t2)+' '+JSON.stringify(r.mineC2));
+   check('remote: tally and mine refuse a wrong or empty code',r.tallyWrong==='remote-403'&&r.mineWrong==='remote-403',r.tallyWrong+' '+r.mineWrong);
    check('remote: invalid option rejected',r.badopt==='remote-400',r.badopt);
-   const keys=Object.keys(r.t).sort().join(',');check('remote: tally exposes only per_family+totals',keys==='per_family,totals',keys);
+   const keys=Object.keys(r.t).sort().join(',');check('remote: tally exposes only ok+totals (no per-family list)',keys==='ok,totals',keys);
    await ctx.close();}
 
   /* 10. Demo modes only behind hash */
@@ -190,7 +194,7 @@ let CURVP={width:390,height:844},SUF='';
    await page.goto(BASE+'#demo-votes');await page.waitForTimeout(800);
    const banner=await page.textContent('#tp-demo .tp-demo-banner');check('demo-votes banner',banner.includes('מצב הדגמה'));
    await page.click('#tp-demo .tp-fam button:nth-child(1)');await page.click('#tp-demo .tp-dec:nth-of-type(1) .tp-opts button:nth-child(1)');await page.waitForTimeout(400);
-   const res=await page.textContent('#tp-demo .tp-dec .tp-panel');check('demo-votes: mock tally shows family vote',res.includes('משפחת אמינוב'),res.slice(0,80));
+   const res=await page.textContent('#tp-demo .tp-dec .tp-panel');check('demo-votes: own choice and counts shown, no per-family list',res.includes('הבחירה שלכם')&&res.includes(' - 1 ')&&!res.includes('משפחת'),res.slice(0,120));
    await page.fill('#tp-demo-code','NOPE');await page.click('#tp-demo .tp-dec:nth-of-type(1) .tp-opts button:nth-child(2)');await page.waitForTimeout(300);
    check('demo-votes: wrong code message',(await page.textContent('#tp-demo .tp-err')).includes('הקוד לא מוכר'));
    await page.keyboard.press('Escape');
@@ -253,22 +257,33 @@ let CURVP={width:390,height:844},SUF='';
    await ctx.close();}
 
   /* 13. Shared voting client (off by default; enabled only by explicit config) against the local fake server */
-  {const cfg={remoteVotes:{enabled:true,base:'http://127.0.0.1:8766/rpc',castPath:'cast',tallyPath:'tally',params:{code:'p_code',decision:'p_decision',option:'p_option'},apiKey:'test-only-not-a-key'}};
+  {const cfg={remoteVotes:{enabled:true,base:'http://127.0.0.1:8766/rpc',castPath:'cast',tallyPath:'tally',minePath:'mine',params:{code:'p_code',decision:'p_decision',option:'p_option'},apiKey:'test-only-not-a-key'}};
    async function sharedPage(){const o=await newPage(browser);await o.page.addInitScript(c=>{window.GoaTripConfig=c;},cfg);await enter(o.page);await o.page.waitForSelector('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button');return o;}
    const a=await sharedPage();
    check('shared mode label',(await a.page.textContent('#trip-vote .tp-local')).trim()==='הצבעה משותפת למשפחות');
+   const noCodePanel=await a.page.textContent('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');
+   const noList=await a.page.$$eval('#trip-vote .tp-panel ul',u=>u.length);
+   const logBefore=(await (await fetch('http://127.0.0.1:8766/__log')).json()).filter(x=>/^\/rpc\/(tally|mine)$/.test(x.url)).length;
+   check('shared: without a code no counts are requested or shown',noCodePanel.includes('הזינו את קוד המשפחה')&&noList===0&&logBefore===0,`lists=${noList} tally/mine requests=${logBefore}`);
    await a.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(1)');await a.page.waitForTimeout(200);
    check('shared: needs a family code first',(await a.page.textContent('#tp-vote-msg')).includes('קוד המשפחה'));
    await a.page.fill('#tp-vote-code','WRONG');await a.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(1)');await a.page.waitForTimeout(300);
    check('shared: wrong code rejected',(await a.page.textContent('#tp-vote-msg')).includes('הקוד לא מוכר'));
    await a.page.fill('#tp-vote-code','TEST-AMN-0001');await a.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(2)');
-   await a.page.waitForFunction(()=>document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel')&&document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel').textContent.includes('משפחת אמינוב'));
+   await a.page.waitForFunction(()=>{const p=document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');return p&&p.textContent.includes('הבחירה שלכם: Sobit Sarovar Portico');});
+   const aPanel=await a.page.textContent('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');
+   check('shared: own choice and per-option count shown after voting',aPanel.includes('הבחירה שלכם: Sobit Sarovar Portico')&&aPanel.includes('Sobit Sarovar Portico - 1'),aPanel.replace(/\s+/g,' ').slice(0,120));
    const b=await sharedPage();
    await b.page.fill('#tp-vote-code','TEST-TPR-0002');await b.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(2)');
-   await b.page.waitForFunction(()=>{const p=document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');return p&&p.textContent.includes('משפחת טפר');});
+   await b.page.waitForFunction(()=>{const p=document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');return p&&p.textContent.includes('Sobit Sarovar Portico - 2');});
    const seen=await b.page.textContent('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');
-   check('shared: second family sees both votes and the total',seen.includes('משפחת אמינוב')&&seen.includes('משפחת טפר')&&seen.includes('Sobit Sarovar Portico - 2'),seen.replace(/\s+/g,' ').slice(0,120));
+   check('shared: second family sees its own choice and the count (2), no per-family list',seen.includes('הבחירה שלכם: Sobit Sarovar Portico')&&seen.includes('Sobit Sarovar Portico - 2')&&!seen.includes('משפחת אמינוב')&&!seen.includes('משפחת טפר'),seen.replace(/\s+/g,' ').slice(0,120));
+   const whole=await b.page.textContent('#trip-vote');check('shared: no other family name anywhere in the vote section',!whole.includes('אמינוב')&&!whole.includes('גרינולד'),'');
    const pressed=await b.page.$eval('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(2)',e=>e.getAttribute('aria-pressed'));check('shared: own family choice shown as selected',pressed==='true');
+   const reqs=await (await fetch('http://127.0.0.1:8766/__log')).json();
+   const viaCfg=reqs.filter(x=>/^\/rpc\/(tally|mine|cast)$/.test(x.url));
+   const okNames=viaCfg.length>0&&viaCfg.some(x=>x.url==='/rpc/mine')&&viaCfg.some(x=>x.url==='/rpc/tally')&&viaCfg.every(x=>'p_code' in x.body&&'p_decision' in x.body&&!('code' in x.body)&&!('decision' in x.body));
+   check('shared: calls go to the configured RPC names with the configured param names',okNames,viaCfg.length+' requests via /rpc/{cast,tally,mine}');
    check('shared: code kept only in sessionStorage',await b.page.evaluate(()=>sessionStorage.getItem('goa27trip_code')===null&&!Object.keys(localStorage).some(k=>/code/.test(k))));
    await a.ctx.close();await b.ctx.close();}
 

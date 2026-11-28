@@ -30,10 +30,15 @@ function makeMockRpc(){
      return json(200,{ok:true,family:f.label});
     });
    }
-   if(name==='tally'){
-    var v=votes[body.decision]||{},per=[],tot={};
-    families.forEach(function(f){if(v[f.id]!=null){per.push({family:f.label,option:v[f.id]});tot[v[f.id]]=(tot[v[f.id]]||0)+1;}});
-    return json(200,{per_family:per,totals:tot});
+   if(name==='tally'||name==='mine'){
+    return sha256(body.code||'').then(function(hx){
+     var f=families.filter(function(x){return x.hash===hx;})[0];
+     if(!f)return json(200,{ok:false,error:'invalid family code'});
+     var v=votes[body.decision]||{};
+     if(name==='mine')return json(200,{ok:true,family:f.label,option:v[f.id]!=null?v[f.id]:null});
+     var tot={};families.forEach(function(x){if(v[x.id]!=null)tot[v[x.id]]=(tot[v[x.id]]||0)+1;});
+     return json(200,{ok:true,totals:tot});
+    });
    }
    return json(404,{message:'no such rpc'});
   });
@@ -104,7 +109,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root)close(
 /* ---------- #demo-votes ---------- */
 function openVotes(){
  var box=shell('הדגמה: הצבעה משותפת');
- var store=T.remoteStore=window.GoaVotesStore.remote({base:'mock://demo',castPath:'cast',tallyPath:'tally',apiKey:'demo-not-a-key',fetchImpl:makeMockRpc()});
+ var store=T.remoteStore=window.GoaVotesStore.remote({base:'mock://demo',castPath:'cast',tallyPath:'tally',minePath:'mine',apiKey:'demo-not-a-key',fetchImpl:makeMockRpc()});
  box.appendChild(h('h2',{text:'🗳️ הצבעה משותפת למשפחות - הדגמה'}));
  box.appendChild(h('p',{cls:'tp-sub',text:'כך תיראה הצבעה משותפת אחרי אישור. כאן היא רצה מול שרת מדומה בתוך הדף - שום דבר לא נשמר ושום דבר לא נשלח. באתר החי ההצבעה עדיין אישית במכשיר.'}));
  var code=null;
@@ -130,12 +135,16 @@ function openVotes(){
     var k='opt|'+d.id+'|'+i;store.cast(code,d.id,i).then(function(){draw();setTimeout(function(){var b=area.querySelector('[data-fk="'+k+'"]');if(b)b.focus({preventScroll:true});},50);},function(e){fail(e.message==='remote-403'?'הקוד לא מוכר. בודקים שוב מול המארגן.':(e.message==='remote-429'?'יותר מדי ניסיונות. מחכים דקה.':'משהו השתבש. נסו שוב בעוד רגע.'));});
    });
    var res=h('div',{cls:'tp-panel'});dec.appendChild(res);
-   store.tally(d.id).then(function(t){
-    res.appendChild(h('b',{text:'תוצאות משותפות (הדגמה): '}));
-    if(!t.per_family.length){res.appendChild(document.createTextNode('עוד אין קולות.'));return;}
-    var ul=h('ul');t.per_family.forEach(function(p){ul.appendChild(h('li',{text:'משפחת '+p.family+': '+d.opts[+p.option][0]}));});res.appendChild(ul);
-    var tl=h('ul');Object.keys(t.totals).forEach(function(o){tl.appendChild(h('li',{text:d.opts[+o][0]+' - '+t.totals[o]+' '+(t.totals[o]===1?'משפחה':'משפחות')}));});res.appendChild(h('p',{text:'סיכום:'}));res.appendChild(tl);
-   });
+   var cc=inp.value.trim();
+   res.appendChild(h('b',{text:'תוצאות משותפות (הדגמה): '}));
+   if(!cc){res.appendChild(document.createTextNode('הזינו קוד משפחה כדי לראות את הבחירה שלכם ואת הסיכום.'));}
+   else Promise.all([store.mine(cc,d.id),store.tally(cc,d.id)]).then(function(arr){
+    var m=arr[0],t=arr[1];
+    res.appendChild(h('p',{text:m.option!=null?'הבחירה שלכם: '+d.opts[+m.option][0]:'עוד לא בחרתם.'}));
+    var keys=Object.keys(t.totals);
+    if(!keys.length){res.appendChild(document.createTextNode('עוד אין קולות.'));return;}
+    var tl=h('ul');keys.forEach(function(o){tl.appendChild(h('li',{text:d.opts[+o][0]+' - '+t.totals[o]+' '+(t.totals[o]===1?'משפחה':'משפחות')}));});res.appendChild(h('p',{text:'סיכום:'}));res.appendChild(tl);
+   },function(){res.appendChild(document.createTextNode('הקוד לא מוכר.'));});
    area.appendChild(dec);
   });
  }

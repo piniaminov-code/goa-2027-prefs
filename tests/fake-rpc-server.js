@@ -26,10 +26,13 @@ http.createServer((req,res)=>{
    else{if(!(+opt>=0&&+opt<DEC[d]))return send(res,400,{message:'invalid option'});votes[d][fam]=String(opt);}
    return send(res,200,{ok:true,family:LABEL[fam]});
   }
-  if(name==='tally'){
-   const v=votes[d]||{},per=[],totals={};
-   Object.keys(v).sort().forEach(f=>{per.push({family:LABEL[f],option:v[f]});totals[v[f]]=(totals[v[f]]||0)+1;});
-   return send(res,200,{per_family:per,totals});
+  if(name==='tally'||name==='mine'){
+   const fam=HASH[sha(String(pick('p_code','code')||''))];
+   if(!fam)return send(res,200,{ok:false,error:'invalid family code'});
+   const v=votes[d]||{};
+   if(name==='mine')return send(res,200,{ok:true,family:LABEL[fam],option:v[fam]!=null?v[fam]:null});
+   const totals={};Object.keys(v).forEach(f=>{totals[v[f]]=(totals[v[f]]||0)+1;});
+   return send(res,200,{ok:true,totals});
   }
   send(res,404,{message:'no such rpc'});
  });
