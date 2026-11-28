@@ -1,9 +1,9 @@
 /* פיני טורס: אזור אישי לרישום פנקס חיסונים לקראת הטיול להודו.
-   פרטיות מובנית: תמונות הפנקס והרישום נשארים במכשיר בלבד. הרישום נשמר בזיכרון
-   המקומי של הדפדפן (localStorage) במכשיר הזה; התמונות חיות רק עד רענון הדף.
-   שום דבר לא נשלח לשרת או לאתר. סיכום יוצא רק בפעולה מפורשת של המשתמש
-   (הורדה או שיתוף). האזור מסדר את מה שמתועד בפנקס ולא קובע חיסונים -
-   ההחלטה הרפואית שייכת לרופא מרפאת המטיילים. */
+   התמונות והרישום נשמרים מקומית בדפדפן של המכשיר (IndexedDB + localStorage)
+   ולא נשלחים לשום שרת. אין סיסמה או גישה אישית: כל מי שפותח את האתר
+   בדפדפן הזה יכול לבחור כל שם ולראות את הרישום שלו. ייצוא (הורדה/שיתוף)
+   מתרחש רק בפעולה מפורשת של המשתמש. האזור מסדר את מה שמתועד בפנקס
+   ולא קובע חיסונים - ההחלטה הרפואית שייכת למרפאת המטיילים. */
 (function(){
 'use strict';
 var FALLBACK_FAMILIES=[
@@ -11,17 +11,16 @@ var FALLBACK_FAMILIES=[
 {id:'teper',name:'טפר',people:[['liran','לירן',0],['yafit','יפית',0],['asaf','אסף',11],['guy-teper','גיא',9],['roi','רועי',7]]},
 {id:'greenwald',name:'גרינולד',people:[['guy-greenwald','גיא',0],['renana','רננה',0],['emily','אמילי',11],['ella','אלה',7]]}];
 var FAMILIES=(window.GoaPersonalQuestions&&window.GoaPersonalQuestions.families)||FALLBACK_FAMILIES;
-
 var VACCINES=[
-{id:'hepA',label:'צהבת A',india:true},
-{id:'typhoid',label:'טיפוס הבטן',india:true},
-{id:'hepB',label:'צהבת B',india:true},
-{id:'mmr',label:'מרובע / MMR (חצבת, חזרת, אדמת)',india:true},
-{id:'varicella',label:'אבעבועות רוח',india:true},
-{id:'dtap',label:'טטנוס-דיפתריה-שעלת (מחומש / מנת דחף)',india:true},
-{id:'ipv',label:'פוליו',india:true},
-{id:'covid',label:'קורונה',india:true},
-{id:'rabies',label:'כלבת',india:true},
+{id:'hepA',label:'צהבת A',cdc:true},
+{id:'typhoid',label:'טיפוס הבטן',cdc:true},
+{id:'hepB',label:'צהבת B',cdc:true},
+{id:'mmr',label:'מרובע / MMR (חצבת, חזרת, אדמת)',cdc:true},
+{id:'varicella',label:'אבעבועות רוח',cdc:true},
+{id:'dtap',label:'טטנוס-דיפתריה-שעלת (מחומש / מנת דחף)',cdc:true},
+{id:'ipv',label:'פוליו',cdc:true},
+{id:'covid',label:'קורונה',cdc:true},
+{id:'rabies',label:'כלבת',cdc:true},
 {id:'hib',label:'המופילוס אינפלואנזה B (Hib)'},
 {id:'pcv',label:'פנאומוקוק'},
 {id:'rota',label:'רוטה'},
@@ -30,22 +29,47 @@ var VACCINES=[
 {id:'je',label:'דלקת מוח יפנית'},
 {id:'cholera',label:'קולרה'},
 {id:'other',label:'אחר (כתיבה חופשית)'}];
-var INDIA_IDS=VACCINES.filter(function(v){return v.india;}).map(function(v){return v.id;});
+var CDC_IDS=VACCINES.filter(function(v){return v.cdc;}).map(function(v){return v.id;});
 var CLARITY=['קריא','קריא חלקית','לא קריא'];
-var LS_KEY='goa27vax1';
-
+var LS_KEY='goa27vax2';
 function el(t,txt,props){var n=document.createElement(t);if(txt!=null)n.textContent=txt;if(props)Object.keys(props).forEach(function(k){n[k]=props[k]});return n}
 function vlabel(id){var f=VACCINES.filter(function(v){return v.id===id;})[0];return f?f.label:id}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}}
 function rec(pid){if(!store[pid])store[pid]={entries:[],note:''};return store[pid]}
 function today(){var d=new Date();return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()}
-
 var store={};
 try{store=JSON.parse(localStorage.getItem(LS_KEY)||'{}');}catch(e){store={};}
 var family=null,person=null;
-var photosByPerson={}; /* תמונות: זיכרון בלבד, לא נשמרות ולא נשלחות */
+var photosByPerson={};
 function curPhotos(){return person?(photosByPerson[person[0]]||[]):[]}
-
+function photoNum(pid,photoId){var arr=photosByPerson[pid]||[];for(var i=0;i<arr.length;i++)if(arr[i].id===photoId)return i+1;return 0}
+var idb=null;
+function idbOpen(){return new Promise(function(res){
+  try{
+    var rq=indexedDB.open('goa27vaxdb',1);
+    rq.onupgradeneeded=function(){rq.result.createObjectStore('photos',{keyPath:'id'});};
+    rq.onsuccess=function(){idb=rq.result;res(true);};
+    rq.onerror=function(){res(false);};
+  }catch(e){res(false);}
+});}
+function idbPut(o){return new Promise(function(res){
+  if(!idb)return res(false);
+  try{var tx=idb.transaction('photos','readwrite');tx.objectStore('photos').put(o);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}
+  catch(e){res(false);}
+});}
+function idbAll(){return new Promise(function(res){
+  if(!idb)return res([]);
+  try{var tx=idb.transaction('photos','readonly');var rq=tx.objectStore('photos').getAll();rq.onsuccess=function(){res(rq.result||[]);};rq.onerror=function(){res([]);};}
+  catch(e){res([]);}
+});}
+function idbDel(id){return new Promise(function(res){
+  if(!idb)return res(false);
+  try{var tx=idb.transaction('photos','readwrite');tx.objectStore('photos').delete(id);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}
+  catch(e){res(false);}
+});}
+function idbClearPerson(pid){return idbAll().then(function(all){
+  return Promise.all(all.filter(function(o){return o.person===pid;}).map(function(o){return idbDel(o.id);}));
+});}
 var root=el('section',null,{className:'card vx'});root.id='vaccines';
 var style=document.createElement('style');style.textContent=
 'body.vx-in-view #goa-chat-btn,body.vx-in-view #goa-music{display:none!important}'+
@@ -54,14 +78,15 @@ var style=document.createElement('style');style.textContent=
 '.vx-notice{padding:14px;background:#ffffff0b;border:1px solid #ffffff33;border-radius:14px;font-size:14px;line-height:1.7;margin:12px 0}'+
 '.vx-privacy{border-color:#7af0ff88;background:#0a2a3344}'+
 '.vx-tabs,.vx-people{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}'+
-'.vx-tabs button,.vx-people button,.vx-actions button,.vx-add,.vx-photobtn{font:inherit;min-height:44px;cursor:pointer;border-radius:14px;border:1px solid #ffffff55;background:#ffffff0d;color:#fff;padding:10px 14px;overflow-wrap:anywhere}'+
+'.vx-tabs button,.vx-people button,.vx-actions button,.vx-add,.vx-photobtn,.vx-phdown{font:inherit;min-height:44px;cursor:pointer;border-radius:14px;border:1px solid #ffffff55;background:#ffffff0d;color:#fff;padding:10px 14px;overflow-wrap:anywhere}'+
 '.vx-tabs button[aria-selected=true],.vx-people button[aria-pressed=true]{background:#582a91;border-color:#19f0ff;font-weight:700}'+
 '.vx-people button{flex:1 1 80px}'+
 '.vx-hint{font-size:13.5px;color:#d2c2ef;line-height:1.7;background:#ffffff08;border-radius:12px;padding:10px 12px;margin:10px 0}'+
 '.vx-photos{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}'+
 '.vx-photo{position:relative;width:92px;text-align:center;font-size:12px;color:#d2c2ef}'+
 '.vx-photo img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid #19f0ff44;cursor:pointer}'+
-'.vx-photo button{position:absolute;top:-7px;left:-7px;width:24px;height:24px;min-height:0;border-radius:50%;border:none;background:#ff2bd6;color:#fff;font-weight:900;cursor:pointer;padding:0;line-height:1}'+
+'.vx-photo .vx-delph{position:absolute;top:-7px;left:-7px;width:24px;height:24px;min-height:0;border-radius:50%;border:none;background:#ff2bd6;color:#fff;font-weight:900;cursor:pointer;padding:0;line-height:1}'+
+'.vx-photo .vx-phdown{min-height:0;padding:3px 8px;font-size:12px;margin-top:4px}'+
 '.vx-entry{border:1px solid #ffffff2a;border-radius:14px;padding:12px;margin:12px 0;background:#ffffff06}'+
 '.vx-entry select,.vx-entry input,.vx-note textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #ffffff44;background:#15082b;color:#fff;padding:9px 10px;margin:4px 0}'+
 '.vx-row{display:flex;gap:8px}.vx-row>*{flex:1}'+
@@ -74,51 +99,60 @@ var style=document.createElement('style');style.textContent=
 '.vx-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.vx-actions button{flex:1 1 140px}'+
 '.vx-actions .vx-primary{background:#622aa5;border-color:#b487ed;font-weight:700}'+
 '.vx-status{line-height:1.8;font-size:14px}'+
+'.vx-transcribe{display:flex;gap:10px;align-items:flex-start;margin:8px 0}'+
+'.vx-transcribe img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #19f0ff66;cursor:pointer;flex:none}'+
+'.vx-transcribe .vx-tcap{font-size:12.5px;color:#d2c2ef;line-height:1.6}'+
+'.vx-nophoto{border:1px dashed #ffd16688;color:#ffe6b0;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}'+
 '.vx-bigimg{position:fixed;inset:0;background:#000000d9;display:flex;align-items:center;justify-content:center;z-index:2147483001;cursor:pointer}'+
 '.vx-bigimg img{max-width:94vw;max-height:88vh;border-radius:10px}'+
 '.vx button:focus-visible,.vx select:focus-visible,.vx input:focus-visible,.vx textarea:focus-visible,.vx a:focus-visible{outline:3px solid #19f0ff;outline-offset:2px}';
 document.head.appendChild(style);
-
 new IntersectionObserver(function(en){document.body.classList.toggle('vx-in-view',en[0].isIntersecting);},{threshold:0}).observe(root);
-
+function bigImg(url,alt){
+  var big=el('div',null,{className:'vx-bigimg'});
+  big.appendChild(el('img',null,{src:url,alt:alt}));
+  big.onclick=function(){big.remove();};
+  document.body.appendChild(big);
+}
 function infoBlock(){
   var box=el('div');
-  box.appendChild(el('p','כדי שהרופא במרפאת המטיילים יוכל להחליט מה כל אחד צריך, הוא קודם צריך לדעת מה כל אחד כבר קיבל. כאן מרכזים את זה: מצלמים את פנקס החיסונים, רושמים מה מופיע בו, ומפיקים סיכום מסודר לרופא, עם סימון ברור של מה שלא קריא או חסר.',{className:'vx-intro'}));
-  var priv=el('p','הפרטיות שלכם קודמת: התמונות והרישום נשארים רק במכשיר הזה. שום דבר לא עולה לאתר או לשרת, ושום דבר לא נשלח לפיני או לאף אחד אחר בלי לחיצה מפורשת שלכם. הרישום נשמר בדפדפן של המכשיר הזה כדי שתוכלו לחזור ולהמשיך; התמונות עצמן יצטרכו להיבחר שוב אחרי רענון.',{className:'vx-notice vx-privacy'});
+  box.appendChild(el('p','כדי שהרופא במרפאת המטיילים יוכל להחליט מה כל אחד צריך, הוא קודם צריך לדעת מה כל אחד כבר קיבל. כאן מרכזים את זה: מעלים תמונות של פנקס החיסונים, מתעדים מול התמונה מה כתוב בו, ומפיקים סיכום מסודר לרופא עם מקור לכל רשומה וסימון ברור של מה שלא קריא או חסר.',{className:'vx-intro'}));
+  var priv=el('p','חשוב לדעת איך הרישום נשמר: התמונות והרשומות נשמרות בדפדפן של המכשיר הזה בלבד ולא נשלחות לשום שרת. אין כאן סיסמה או אזור מוגן: כל מי שפותח את האתר בדפדפן הזה יכול לבחור כל שם ולראות את הרישום שלו. אם המכשיר משותף, מחקו את הרישום בסוף העבודה (כפתור המחיקה למטה) או נקו את נתוני הגלישה של האתר. שום דבר לא נשלח לפיני, לרופא או לאף אחד אחר בלי לחיצה מפורשת שלכם על הורדה או שיתוף.',{className:'vx-notice vx-privacy'});
   box.appendChild(priv);
   var d1=el('details',null,{className:'qa'});
-  d1.appendChild(el('summary','מה בדרך כלל בודקים לפני נסיעה להודו (מקורות רשמיים)'));
+  d1.appendChild(el('summary','מקורות מידע רשמיים (מידע כללי, לא ייעוץ אישי)'));
   var a1=el('div',null,{className:'a'});
-  a1.innerHTML='מידע כללי בלבד, לא ייעוץ רפואי אישי. ההמלצות של משרד הבריאות וה-CDC לנוסעים להודו: '+
-   '<b>חיסוני שגרה מעודכנים</b> (מרובע, טטנוס-דיפתריה-שעלת, פוליו, אבעבועות רוח) — בימים אלה משרד הבריאות גם ממליץ להקדים את מנת החצבת השנייה לפני נסיעה לחו"ל, שאלה שכדאי לשאול במרפאה. '+
-   '<b>צהבת A</b> מומלץ לכל נוסע שלא חוסן — בישראל הוא ניתן בשגרה מ-1999 בגיל שנה וחצי ושנתיים, אז הילדים שלנו כנראה קיבלו ורוב המבוגרים לא. '+
-   '<b>טיפוס הבטן</b> מומלץ לרוב הנוסעים להודו ולא ניתן בשגרה בישראל — כמעט תמיד צריך להוסיף. '+
-   '<b>צהבת B</b> מומלץ למי שלא חוסן (בשגרה מ-1992). '+
-   '<b>כלבת</b> — בשיקול, כלבים נפוצים בהודו. <b>מלריה</b> — לא חיסון אלא כדורים מונעים שה-CDC ממליץ לשקול גם לאזורינו (דלהי וגואה) — החלטה של המרפאה. '+
-   '<b>קדחת צהובה</b> לא נדרשת לבאים מישראל. '+
-   'מקורות: <a href="https://www.gov.il/he/service/vaccination_abroad" target="_blank" rel="noopener">משרד הבריאות — חיסונים לנוסעים לחו"ל</a> · <a href="https://wwwnc.cdc.gov/travel/destinations/traveler/none/india" target="_blank" rel="noopener">CDC — India</a> · <a href="https://me.health.gov.il/parenting/raising-children/immunization-schedule/babies-immunization-schedule/" target="_blank" rel="noopener">תוכנית חיסוני השגרה</a>';
+  a1.innerHTML='הרישום כאן מתעד מה שמופיע בפנקס בלבד. ההמלצות לנוסעים להודו נקבעות אישית במרפאת מטיילים. מקורות כלליים: '+
+   '<a href="https://wwwnc.cdc.gov/travel/destinations/traveler/none/india" target="_blank" rel="noopener">CDC - India (Travelers\' Health)</a> · '+
+   '<a href="https://www.gov.il/he/service/vaccination_abroad" target="_blank" rel="noopener">משרד הבריאות - חיסונים לנוסעים לחו"ל</a> · '+
+   '<a href="https://me.health.gov.il/parenting/raising-children/immunization-schedule/babies-immunization-schedule/" target="_blank" rel="noopener">משרד הבריאות - תוכנית חיסוני השגרה</a>. '+
+   'אם הפנקס אבד, אפשר לבדוק גם במאגר החיסונים האישי של משרד הבריאות ובטיפת חלב.';
   d1.appendChild(a1);box.appendChild(d1);
-  var d2=el('details',null,{className:'qa'});
-  d2.appendChild(el('summary','מתי ואיפה מתחסנים'));
-  var a2=el('div',null,{className:'a'});
-  a2.innerHTML='משרד הבריאות מבקש להגיע למרפאת מטיילים <b>לפחות 6 שבועות לפני הנסיעה</b> (יש חיסונים שניתנים כסדרה) — לטיסה שלנו ב-12.4.2027 זה אומר <b>עד תחילת מרץ 2027</b>. מביאים את פנקס החיסונים — כך כותב משרד הבריאות עצמו, ולכן הסיכום מכאן חוסך זמן בתור. מתחסנים במרפאות המטיילים של לשכות הבריאות (מוקד *5400) או במרפאות פרטיות; בקופת החולים כדאי לבדוק החזר. ההחלטה על כל חיסון ניתנת אישית במרפאה.';
-  d2.appendChild(a2);box.appendChild(d2);
-  var d3=el('details',null,{className:'qa'});
-  d3.appendChild(el('summary','איך בודקים מה כבר יש בלי הפנקס'));
-  var a3=el('div',null,{className:'a'});
-  a3.innerHTML='אם הפנקס אבד: אפשר לבדוק בטיפת חלב או בבית הספר (שם מתועדים חיסוני השגרה), וב<b>מאגר החיסונים הלאומי</b> — שירות מקוון של משרד הבריאות שמציג חיסונים שנרשמו (החל ממרץ 2025, וגם חיסונים קודמים אם דווחו). גם האפליקציה או האתר של קופת החולים מציגים לפעמים חיסונים שניתנו דרכה.';
-  d3.appendChild(a3);box.appendChild(d3);
   return box;
 }
-
-function personHint(p){
-  if(p[2]) return 'לילדים ילידי '+(2027-p[2]-1)+'-'+(2027-p[2])+': בדרך כלל מופיע בפנקס מחומש (4 מנות + מנת דחף בכיתה ב׳), מרובע (2 מנות), צהבת A (2 מנות בגיל שנה וחצי-שנתיים), צהבת B (3 מנות בינקות), פנאומוקוק ורוטה. חפשו אותם בפנקס וסמנו מה שמצאתם.';
-  return 'למבוגרים: צהבת A נכנס לשגרה רק ב-1999 וצהבת B ב-1992, אז תלוי בשנת הלידה אם קיבלתם אותם בילדות. מנת דחף לטטנוס-דיפתריה מומלצת כל 10 שנים. טיפוס הבטן כמעט אף פעם לא ניתן בשגרה.';
+function srcDesc(pid,entry){
+  if(!entry.src)return 'ללא תמונת מקור';
+  var n=photoNum(pid,entry.src);
+  return n?('תמונה '+n):'תמונת המקור הוסרה';
 }
-
 function entryCard(entry,idx){
   var card=el('div',null,{className:'vx-entry'});
   card.appendChild(el('strong','רשומה '+(idx+1)));
+  var photos=curPhotos();
+  var tw=el('div',null,{className:'vx-transcribe'});
+  function paintTranscribe(){
+    tw.replaceChildren();
+    var ph=null;
+    photos.forEach(function(p){if(p.id===entry.src)ph=p;});
+    if(ph){
+      var im=el('img',null,{src:ph.url,alt:'תמונת המקור של הרשומה'});
+      im.onclick=function(){bigImg(ph.url,'תמונת המקור בגודל מלא');};
+      tw.appendChild(im);
+      tw.appendChild(el('div','הסתכלו בתמונה ורשמו מה שכתוב בפנקס. אפשר ללחוץ להגדלה.',{className:'vx-tcap'}));
+    }else if(entry.src){
+      tw.appendChild(el('div','תמונת המקור של רשומה זו הוסרה.',{className:'vx-nophoto'}));
+    }
+  }
   var sel=el('select');
   sel.appendChild(el('option','— איזה חיסון? —',{value:''}));
   VACCINES.forEach(function(v){sel.appendChild(el('option',v.label,{value:v.id}));});
@@ -138,86 +172,93 @@ function entryCard(entry,idx){
   row.appendChild(date);row.appendChild(dose);card.appendChild(row);
   var row2=el('div',null,{className:'vx-row'});
   var src=el('select');
-  src.appendChild(el('option','מקור: ללא תמונה',{value:''}));
-  curPhotos().forEach(function(ph,i){src.appendChild(el('option','מקור: תמונה '+(i+1),{value:String(i+1)}));});
+  src.appendChild(el('option','מקור: ללא תמונה (יוצג כך לרופא)',{value:''}));
+  photos.forEach(function(ph,i){src.appendChild(el('option','מקור: תמונה '+(i+1),{value:ph.id}));});
   src.value=entry.src||'';
-  src.onchange=function(){entry.src=src.value;save();};
+  src.onchange=function(){entry.src=src.value;save();paintTranscribe();renderReview();};
   var clar=el('select');
   CLARITY.forEach(function(c){clar.appendChild(el('option','קריאות: '+c,{value:c}));});
   clar.value=entry.clarity||CLARITY[0];
   clar.onchange=function(){entry.clarity=clar.value;save();renderReview();};
   row2.appendChild(src);row2.appendChild(clar);card.appendChild(row2);
+  if(!entry.src&&photos.length){
+    card.appendChild(el('div','לא נבחרה תמונת מקור לרשומה הזו — כדאי לבחור את התמונה שממנה מתעדים.',{className:'vx-nophoto'}));
+  }
+  card.appendChild(tw);paintTranscribe();
   var del=el('button','מחיקת הרשומה',{className:'vx-del',type:'button'});
   del.onclick=function(){rec(person[0]).entries.splice(idx,1);save();render();};
   card.appendChild(del);
   return card;
 }
-
 function recordedIds(){
   var ids={};
   if(!person)return ids;
   rec(person[0]).entries.forEach(function(e){if(e.vaccine)ids[e.vaccine]=true;});
   return ids;
 }
-
 function renderReview(){
   var box=root.querySelector('.vx-review');
   if(!box||!person)return;
   box.replaceChildren();
   var r=rec(person[0]);
   box.appendChild(el('h3','מה מתועד בפנקס של '+person[1]));
-  if(!r.entries.length){box.appendChild(el('p','עוד לא נרשם כלום. אחרי שרושמים רשומות, כאן רואים את התמונה המלאה.'));}
+  if(!r.entries.length){box.appendChild(el('p','עוד לא נרשם כלום. אחרי שמתעדים רשומות, כאן רואים את התמונה המלאה.'));}
   else{
     r.entries.forEach(function(e,i){
       var line=(e.vaccine==='other'?(e.otherLabel||'אחר'):vlabel(e.vaccine))+
         (e.date?' — '+e.date:'')+(e.dose?' — מנה '+e.dose:'')+
-        (e.src?' — מקור: תמונה '+e.src:'')+(e.clarity&&e.clarity!==CLARITY[0]?' — '+e.clarity:'');
+        ' — מקור: '+srcDesc(person[0],e)+
+        (e.clarity&&e.clarity!==CLARITY[0]?' — '+e.clarity:'');
       box.appendChild(el('div',(i+1)+'. '+line));
     });
   }
   var ids=recordedIds();
-  var missing=INDIA_IDS.filter(function(id){return !ids[id];});
-  var p1=el('p');p1.appendChild(el('strong','רלוונטי להודו ומתועד: '));
-  INDIA_IDS.filter(function(id){return ids[id];}).forEach(function(id){p1.appendChild(el('span',vlabel(id),{className:'vx-chip got'}));});
-  if(!INDIA_IDS.some(function(id){return ids[id];}))p1.appendChild(el('span','עדיין כלום'));
+  var notRec=CDC_IDS.filter(function(id){return !ids[id];});
+  var p1=el('p');p1.appendChild(el('strong','מתועד אצלך מתוך הרשימה הכללית של ה-CDC להודו: '));
+  CDC_IDS.filter(function(id){return ids[id];}).forEach(function(id){p1.appendChild(el('span',vlabel(id),{className:'vx-chip got'}));});
+  if(!CDC_IDS.some(function(id){return ids[id];}))p1.appendChild(el('span','עדיין כלום'));
   box.appendChild(p1);
-  var p2=el('p');p2.appendChild(el('strong','לא נמצא ברישום, לשאול את הרופא: '));
-  missing.forEach(function(id){p2.appendChild(el('span',vlabel(id),{className:'vx-chip miss'}));});
+  var p2=el('p');p2.appendChild(el('strong','לא מתועד אצלך מתוך אותה רשימה כללית: '));
+  notRec.forEach(function(id){p2.appendChild(el('span',vlabel(id),{className:'vx-chip miss'}));});
   box.appendChild(p2);
-  box.appendChild(el('p','הסימון משווה לרשימת הבירור המומלצת להודו בלבד. גם מה שמתועד וגם מה שחסר — ההחלטה במרפאת המטיילים.'));
+  box.appendChild(el('p','זו השוואה לרשימה כללית בלבד, לא דרישות אישיות. "לא מתועד" לא בהכרח אומר שהחיסון לא ניתן. מה נדרש בפועל לכל מטייל — ההחלטה של מרפאת המטיילים.'));
 }
-
 function summaryText(){
   var r=rec(person[0]);
   var lines=['פיני טורס — ריכוז פנקס חיסונים למרפאת מטיילים',
     'טיול משפחתי להודו (גואה), 12–28.4.2027',
     'מטייל/ת: '+person[1]+' | משפחת '+family.name+' | '+(person[2]?('גיל בטיול: '+person[2]):'מבוגר/ת'),
-    'הופק ב-'+today()+' מהרישום העצמי של המשפחה. המקור לכל רשומה מסומן; זה אינו מסמך רפואי ולא המלצה.',''];
-  if(!r.entries.length)lines.push('לא נרשמו חיסונים.');
+    'הופק ב-'+today()+' מתיעוד עצמי של המשפחה מול פנקס החיסונים. זה אינו מסמך רפואי ולא המלצה; המקור של כל רשומה מצוין.',''];
+  if(!r.entries.length)lines.push('לא תועדו חיסונים.');
   r.entries.forEach(function(e,i){
     lines.push((i+1)+'. '+(e.vaccine==='other'?(e.otherLabel||'אחר'):vlabel(e.vaccine))+
       (e.date?' | תאריך: '+e.date:'')+(e.dose?' | מנה: '+e.dose:'')+
-      (e.src?' | מקור: תמונה '+e.src+' מהפנקס':' | מקור: ללא תמונה')+
+      ' | מקור: '+srcDesc(person[0],e)+
       ' | קריאות: '+(e.clarity||CLARITY[0]));
   });
   lines.push('');
   var ids=recordedIds();
-  var missing=INDIA_IDS.filter(function(id){return !ids[id];});
-  lines.push('לא נמצא ברישום (לבירור מול הרופא): '+(missing.length?missing.map(vlabel).join(', '):'אין — הכל מתועד'));
+  var notRec=CDC_IDS.filter(function(id){return !ids[id];});
+  lines.push('לא תועד מתוך הרשימה הכללית של ה-CDC להודו (לבירור מול הרופא): '+(notRec.length?notRec.map(vlabel).join(', '):'אין'));
   var unclear=r.entries.filter(function(e){return e.clarity&&e.clarity!==CLARITY[0];});
   lines.push('רשומות לא קריאות או חלקיות: '+(unclear.length?unclear.length+' רשומות סומנו (ראו לעיל)':'אין'));
+  var noSrc=r.entries.filter(function(e){return !e.src;});
+  if(noSrc.length)lines.push('שים לב: '+noSrc.length+' רשומות ללא תמונת מקור.');
   if(r.note)lines.push('הערות: '+r.note);
-  lines.push('','שאלות מומלצות למרפאה: צהבת A (למבוגרים שלא חוסנו), טיפוס הבטן, מנת דחף טטנוס, שיקול כלבת, וטיפול מונע למלריה.');
+  lines.push('','מספרי התמונות מתייחסים לתמונות הפנקס שהועלו באזור האישי; אפשר להוריד אותן משם ולצרף לרופא.');
   return lines.join('\n');
 }
-
 function download(){
   var a=el('a');
   var u=URL.createObjectURL(new Blob(['﻿'+summaryText()],{type:'text/plain;charset=utf-8'}));
   a.href=u;a.download='חיסונים-'+person[1]+'-מרפאת-מטיילים.txt';
   a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);
 }
-
+function downloadPhoto(ph,idx){
+  var a=el('a');
+  a.href=ph.url;a.download='פנקס-'+person[1]+'-תמונה-'+(idx+1)+'.jpg';
+  a.click();
+}
 function share(){
   var text=summaryText(),status=root.querySelector('.vx-status');
   if(navigator.share){
@@ -231,7 +272,6 @@ function share(){
   }
   window.open(url,'_blank','noopener');
 }
-
 function render(){
   root.replaceChildren();
   root.appendChild(el('h2','💉 חיסונים להודו — האזור האישי'));
@@ -257,17 +297,23 @@ function render(){
   root.appendChild(people);
   if(!person)return;
   root.appendChild(el('h3','הפנקס של '+person[1]));
-  root.appendChild(el('p',personHint(person),{className:'vx-hint'}));
-
-  root.appendChild(el('h3','שלב 2: מצלמים את דפי הפנקס'));
-  root.appendChild(el('p','התמונות משמשות רק אתכם, להסתכלות בזמן הרישום, ונשארות במכשיר. אחרי רענון הדף צריך לבחור אותן שוב — הרישום עצמו נשמר.',{className:'vx-hint'}));
+  root.appendChild(el('p','מתעדים מה שכתוב בפנקס, כפי שכתוב, עם תאריך ומספר מנה. מה שלא קריא — מסמנים שלא קריא.',{className:'vx-hint'}));
+  root.appendChild(el('h3','שלב 2: מעלים תמונות של דפי הפנקס'));
+  root.appendChild(el('p','התמונות נשמרות בדפדפן של המכשיר הזה בלבד (גם אחרי רענון) ומשמשות כמקור לרשומות. אפשר להוריד אותן ולצרף לרופא.',{className:'vx-hint'}));
   var label=el('label','📷 הוספת תמונות מהפנקס',{className:'vx-photobtn'});
   var file=el('input',null,{type:'file',accept:'image/*',multiple:true});
   file.style.display='none';
   file.onchange=function(){
-    var arr=photosByPerson[person[0]]=photosByPerson[person[0]]||[];
-    Array.prototype.slice.call(file.files).forEach(function(f){arr.push({url:URL.createObjectURL(f),name:f.name});});
-    render();
+    var pid=person[0];
+    var arr=photosByPerson[pid]=photosByPerson[pid]||[];
+    var files=Array.prototype.slice.call(file.files);
+    Promise.all(files.map(function(f,i){
+      var id='p'+Date.now()+'-'+i+'-'+Math.floor(Math.random()*1e6);
+      return idbPut({id:id,person:pid,blob:f}).then(function(ok){
+        arr.push({id:id,url:URL.createObjectURL(f)});
+        return ok;
+      });
+    })).then(function(){render();});
   };
   label.appendChild(file);
   root.appendChild(label);
@@ -275,25 +321,25 @@ function render(){
   curPhotos().forEach(function(ph,i){
     var cell=el('div',null,{className:'vx-photo'});
     var img=el('img',null,{src:ph.url,alt:'תמונה '+(i+1)+' מהפנקס'});
-    img.onclick=function(){
-      var big=el('div',null,{className:'vx-bigimg'});
-      big.appendChild(el('img',null,{src:ph.url,alt:'תמונה '+(i+1)+' מהפנקס בגודל מלא'}));
-      big.onclick=function(){big.remove();};
-      document.body.appendChild(big);
-    };
-    var rm=el('button','×',{type:'button'});
+    img.onclick=function(){bigImg(ph.url,'תמונה '+(i+1)+' מהפנקס בגודל מלא');};
+    var rm=el('button','×',{type:'button',className:'vx-delph'});
     rm.setAttribute('aria-label','הסרת תמונה '+(i+1));
-    rm.onclick=function(){photosByPerson[person[0]].splice(i,1);render();};
-    cell.appendChild(img);cell.appendChild(rm);cell.appendChild(el('div','תמונה '+(i+1)));
+    rm.onclick=function(){idbDel(ph.id).then(function(){photosByPerson[person[0]].splice(i,1);render();});};
+    var dph=el('button','הורדה',{type:'button',className:'vx-phdown'});
+    dph.onclick=function(){downloadPhoto(ph,i);};
+    cell.appendChild(img);cell.appendChild(rm);cell.appendChild(el('div','תמונה '+(i+1)));cell.appendChild(dph);
     pwrap.appendChild(cell);
   });
   root.appendChild(pwrap);
-
-  root.appendChild(el('h3','שלב 3: רושמים מה מופיע בפנקס'));
+  root.appendChild(el('h3','שלב 3: מתעדים מה מופיע בפנקס'));
   var r=rec(person[0]);
   r.entries.forEach(function(e,i){root.appendChild(entryCard(e,i));});
   var add=el('button','+ הוספת רשומה',{className:'vx-add',type:'button'});
-  add.onclick=function(){r.entries.push({vaccine:'',date:'',dose:'',src:'',clarity:CLARITY[0]});save();render();};
+  add.onclick=function(){
+    var photos=curPhotos();
+    r.entries.push({vaccine:'',date:'',dose:'',src:(photos.length?photos[photos.length-1].id:''),clarity:CLARITY[0]});
+    save();render();
+  };
   root.appendChild(add);
   var note=el('div',null,{className:'vx-note'});
   note.appendChild(el('label','הערות לרופא (לא חובה)'));
@@ -302,10 +348,8 @@ function render(){
   ta.oninput=function(){r.note=ta.value;save();};
   note.appendChild(ta);
   root.appendChild(note);
-
   root.appendChild(el('div',null,{className:'vx-review'}));
   renderReview();
-
   var actions=el('div',null,{className:'vx-actions'});
   var dl=el('button','הורדת סיכום לרופא',{type:'button',className:'vx-primary'});
   dl.onclick=download;
@@ -313,21 +357,29 @@ function render(){
   sh.onclick=share;
   var wipe=el('button','מחיקת הרישום מהמכשיר',{type:'button'});
   wipe.onclick=function(){
-    if(confirm('למחוק את הרישום של '+person[1]+' מהמכשיר הזה?')){
-      delete store[person[0]];delete photosByPerson[person[0]];save();render();
+    if(confirm('למחוק את הרישום והתמונות של '+person[1]+' מהמכשיר הזה?')){
+      var pid=person[0];
+      idbClearPerson(pid).then(function(){delete store[pid];delete photosByPerson[pid];save();render();});
     }
   };
   actions.appendChild(dl);actions.appendChild(sh);actions.appendChild(wipe);
   root.appendChild(actions);
-  root.appendChild(el('p','ההורדה והשיתוף קורים רק בלחיצה שלכם, ישירות מהמכשיר. פיני ושאר המשפחות לא רואים את הרישום אלא אם תשלחו להם אותו.',{className:'vx-status vx-notice vx-privacy'}));
+  root.appendChild(el('p','ההורדה והשיתוף קורים רק בלחיצה שלכם, ישירות מהמכשיר. פיני, הרופא ושאר המשפחות לא רואים את הרישום אלא אם תשלחו להם אותו. המחיקה מסירה גם את התמונות וגם את הרשומות מהמכשיר.',{className:'vx-status vx-notice vx-privacy'}));
 }
-
 var main=document.querySelector('main');
 if(main){
   var pq=document.getElementById('personal-questionnaires');
   if(pq&&pq.parentNode===main){main.insertBefore(root,pq.nextSibling);}
   else{main.insertBefore(root,main.firstChild);}
-  render();
+  idbOpen().then(function(){
+    return idbAll();
+  }).then(function(all){
+    (all||[]).forEach(function(o){
+      var arr=photosByPerson[o.person]=photosByPerson[o.person]||[];
+      arr.push({id:o.id,url:URL.createObjectURL(o.blob)});
+    });
+    render();
+  });
   if(location.hash==='#vaccines'){requestAnimationFrame(function(){root.scrollIntoView({block:'start'});});}
 }
 })();
