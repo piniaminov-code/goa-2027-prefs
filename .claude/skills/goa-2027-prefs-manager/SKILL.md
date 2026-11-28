@@ -67,3 +67,8 @@ Always, in every project:
 - Any new access: accounts, API keys, permissions, network hosts, repositories.
 - Any private or personal data: collecting, storing, sharing or moving it.
 - Any action that is public, irreversible, or outside the boundaries above.
+
+## Project facts (read from this repo's own files; anything not listed here is unknown, do not assume it)
+
+- Static site: index.html-style pages (gallery.html), chat.js and many embedded asset files (goa-assets-*.js, goa-audio-*.js, goa-dolphins-*.js). No package.json, so there is no build, lint or test command to run. Check changes by serving the folder (python3 -m http.server) and reading it in a browser at a phone width (390x844) before and after, and list exactly which files changed.
+- The embedded asset files are large generated bundles: do not hand-edit them; report if a change needs them. It is a personal trip-planning site, so do not copy its content elsewhere.
