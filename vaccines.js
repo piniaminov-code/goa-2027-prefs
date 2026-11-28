@@ -103,6 +103,12 @@ var style=document.createElement('style');style.textContent=
 '.vx-transcribe img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #19f0ff66;cursor:pointer;flex:none}'+
 '.vx-transcribe .vx-tcap{font-size:12.5px;color:#d2c2ef;line-height:1.6}'+
 '.vx-nophoto{border:1px dashed #ffd16688;color:#ffe6b0;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}'+
+
+'.vx-cloud{border:1px solid #19f0ff44;border-radius:14px;padding:14px;margin:18px 0;background:#07182a66}'+
+'.vx-cloud input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #ffffff44;background:#15082b;color:#fff;padding:9px 10px;margin:4px 0}'+
+'.vx-sub{border:1px solid #ffffff22;border-radius:12px;padding:10px;margin:10px 0}'+
+'.vx-subimgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}'+
+'.vx-subimgs img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #19f0ff44;cursor:pointer}'+
 '.vx-bigimg{position:fixed;inset:0;background:#000000d9;display:flex;align-items:center;justify-content:center;z-index:2147483001;cursor:pointer}'+
 '.vx-bigimg img{max-width:94vw;max-height:88vh;border-radius:10px}'+
 '.vx button:focus-visible,.vx select:focus-visible,.vx input:focus-visible,.vx textarea:focus-visible,.vx a:focus-visible{outline:3px solid #19f0ff;outline-offset:2px}';
@@ -286,7 +292,7 @@ function render(){
     tabs.appendChild(b);
   });
   root.appendChild(tabs);
-  if(!family){root.appendChild(el('p','בוחרים משפחה, ואז כל אחד בוחר את השם שלו. אפשר למלא עבור הילדים.'));return;}
+  if(!family){root.appendChild(el('p','בוחרים משפחה, ואז כל אחד בוחר את השם שלו. אפשר למלא עבור הילדים.'));addCloud();return;}
   var people=el('div',null,{className:'vx-people'});
   family.people.forEach(function(p){
     var b=el('button',p[1],{type:'button'});
@@ -295,7 +301,7 @@ function render(){
     people.appendChild(b);
   });
   root.appendChild(people);
-  if(!person)return;
+  if(!person){addCloud();return;}
   root.appendChild(el('h3','הפנקס של '+person[1]));
   root.appendChild(el('p','מתעדים מה שכתוב בפנקס, כפי שכתוב, עם תאריך ומספר מנה. מה שלא קריא — מסמנים שלא קריא.',{className:'vx-hint'}));
   root.appendChild(el('h3','שלב 2: מעלים תמונות של דפי הפנקס'));
@@ -364,8 +370,158 @@ function render(){
   };
   actions.appendChild(dl);actions.appendChild(sh);actions.appendChild(wipe);
   root.appendChild(actions);
-  root.appendChild(el('p','ההורדה והשיתוף קורים רק בלחיצה שלכם, ישירות מהמכשיר. פיני, הרופא ושאר המשפחות לא רואים את הרישום אלא אם תשלחו להם אותו. המחיקה מסירה גם את התמונות וגם את הרשומות מהמכשיר.',{className:'vx-status vx-notice vx-privacy'}));
+  root.appendChild(el('p','ההורדה והשיתוף קורים רק בלחיצה שלכם, ישירות מהמכשיר. פיני, הרופא ושאר המשפחות לא רואים את הרישום אלא אם תשלחו להם אותו. המחיקה מסירה גם את התמונות וגם את הרשומות מהמכשיר.',{className:'vx-status vx-notice vx-privacy'}));addCloud();
 }
+
+/* ===== שליחה מרוכזת מאובטחת (אופציונלי) ===== */
+var SB_URL='https://ufiggucmbbjmlhjpcerz.supabase.co';
+var SB_KEY='sb_publishable_bxXkuwmJ84zh3OhdGnEwyQ_Mbpo5mFf';
+var UPLOADER_EMAIL='piniaminov+goa27vax@gmail.com';
+var REVIEWER_UIDS={'2754b256-0d1a-4d19-85c5-b57913b88c70':1,'3045f4b0-4dcb-491c-ba79-49c3de2fdd11':1};
+var sbClient=null,sbLoading=null;
+function ensureSb(){
+  if(sbClient)return Promise.resolve(sbClient);
+  if(sbLoading)return sbLoading;
+  sbLoading=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    s.onload=function(){
+      sbClient=window.supabase.createClient(SB_URL,SB_KEY);
+      res(sbClient);
+    };
+    s.onerror=function(){rej(new Error('load'));};
+    document.head.appendChild(s);
+  });
+  return sbLoading;
+}
+function compressPhoto(file){return new Promise(function(res){
+  var img=new Image();
+  img.onload=function(){
+    var max=1600,w=img.width,h=img.height;
+    if(w>max||h>max){var k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(img.src);
+    c.toBlob(function(b){res(b||file);},'image/jpeg',0.8);
+  };
+  img.onerror=function(){res(file);};
+  img.src=URL.createObjectURL(file);
+});}
+function addCloud(){
+  var box=el('div',null,{className:'vx-cloud',id:'vx-cloud'});
+  root.appendChild(box);
+  renderCloud(box);
+}
+function renderCloud(box){
+  box=box||document.getElementById('vx-cloud');
+  if(!box)return;
+  box.replaceChildren();
+  box.appendChild(el('h3','שליחה מרוכזת לפיני (לא חובה)'));
+  box.appendChild(el('p','מה שתשלחו — תמונות פנקס ו/או פרטים מוקלדים — נשלח לאחסון מרוכז שמיועד לעיון של פיני והעוזר האישי שלו בלבד. שם בלבד, בלי תעודת זהות. אפשר גם להקליד בלי להעלות קובץ. למחיקה בהמשך: פונים לפיני.',{className:'vx-hint'}));
+  ensureSb().then(function(sb){
+    return sb.auth.getSession();
+  }).then(function(r){
+    var session=r&&r.data&&r.data.session;
+    if(!session){paintSignIn(box);return;}
+    paintAuthed(box,session);
+  }).catch(function(){
+    box.appendChild(el('p','לא ניתן להתחבר כרגע לשירות. אפשר להמשיך לרשום במכשיר ולשתף ידנית.',{className:'vx-nophoto'}));
+  });
+}
+function paintSignIn(box){
+  var em=el('input',null,{value:UPLOADER_EMAIL,placeholder:'מייל'});
+  var pw=el('input',null,{type:'password',placeholder:'קוד / סיסמה'});
+  pw.setAttribute('aria-label','קוד משפחתי או סיסמה');
+  var btn=el('button','כניסה',{type:'button',className:'vx-add'});
+  var msg=el('div',null,{className:'vx-status'});
+  btn.onclick=function(){
+    msg.textContent='מתחבר...';
+    ensureSb().then(function(sb){
+      return sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});
+    }).then(function(r){
+      if(r.error){msg.textContent='כניסה נכשלה — בדקו את הקוד/סיסמה.';return;}
+      renderCloud(box);
+    }).catch(function(){msg.textContent='שגיאת חיבור.';});
+  };
+  box.appendChild(el('p','משפחות: משאירים את המייל כמו שהוא ומזינים את הקוד שפיני שיתף בקבוצה. פיני: מתחבר עם המייל והסיסמה שלו.',{className:'vx-hint'}));
+  box.appendChild(em);box.appendChild(pw);box.appendChild(btn);box.appendChild(msg);
+}
+function paintAuthed(box,session){
+  var sb=sbClient;
+  var head=el('div',null,{className:'vx-row'});
+  head.appendChild(el('p','מחובר/ת: '+session.user.email,{className:'vx-status'}));
+  var out=el('button','יציאה',{type:'button'});
+  out.onclick=function(){sb.auth.signOut().then(function(){renderCloud(box);});};
+  head.appendChild(out);
+  box.appendChild(head);
+  if(REVIEWER_UIDS[session.user.id]){paintReview(box,sb);}else{paintSubmit(box,sb,session);}
+}
+function paintSubmit(box,sb,session){
+  if(!person){box.appendChild(el('p','כדי לשלוח, בוחרים קודם משפחה ושם למעלה.',{className:'vx-hint'}));return;}
+  var r=rec(person[0]);
+  var st=el('div',null,{className:'vx-status'});
+  var btn=el('button','שליחת הרישום של '+person[1]+' לפיני',{type:'button',className:'vx-primary vx-add'});
+  if(!r.entries.length&&!curPhotos().length){
+    box.appendChild(el('p','עוד לא הוזן כלום — מתעדים חיסונים או מעלים תמונות, ואז שולחים.',{className:'vx-hint'}));
+    return;
+  }
+  btn.onclick=function(){
+    btn.disabled=true;st.textContent='שולח...';
+    var photos=curPhotos();
+    var paths=[];
+    Promise.all(photos.map(function(ph,i){
+      return fetch(ph.url).then(function(x){return x.blob();}).then(compressPhoto).then(function(blob){
+        var path=person[0]+'/'+Date.now()+'-'+i+'.jpg';
+        return sb.storage.from('goa27-vax-photos').upload(path,blob,{contentType:'image/jpeg'}).then(function(up){
+          if(up.error)throw up.error;
+          paths.push(path);
+        });
+      });
+    })).then(function(){
+      return sb.from('goa27_vax_records').insert({
+        family:family.name,person:person[1],
+        entries:r.entries.map(function(e){return{vaccine:e.vaccine,label:(e.vaccine==='other'?(e.otherLabel||'אחר'):vlabel(e.vaccine)),date:e.date,dose:e.dose,clarity:e.clarity,src:e.src?photoNum(person[0],e.src):null};}),
+        note:r.note||null,photo_paths:paths
+      });
+    }).then(function(ins){
+      if(ins.error){st.textContent='השליחה נכשלה: '+(ins.error.message||'');btn.disabled=false;return;}
+      st.textContent='נשלח לפיני. הרישום המקומי נשאר במכשיר — אפשר למחוק אותו עם הכפתור למטה.';
+    }).catch(function(e){st.textContent='השליחה נכשלה.';btn.disabled=false;});
+  };
+  box.appendChild(btn);box.appendChild(st);
+}
+function paintReview(box,sb){
+  box.appendChild(el('p','צפיית סוקר: הרישומים שנשלחו, לפי מטייל.',{className:'vx-hint'}));
+  var wrap=el('div');
+  box.appendChild(wrap);
+  wrap.appendChild(el('p','טוען...',{className:'vx-status'}));
+  sb.from('goa27_vax_records').select('*').order('submitted_at',{ascending:true}).then(function(r){
+    wrap.replaceChildren();
+    if(r.error){wrap.appendChild(el('p','שגיאה בטעינת הרישומים.',{className:'vx-nophoto'}));return;}
+    if(!r.data||!r.data.length){wrap.appendChild(el('p','עוד לא נשלחו רישומים.'));return;}
+    r.data.forEach(function(row){
+      var card=el('div',null,{className:'vx-sub'});
+      card.appendChild(el('strong',row.person+' (משפחת '+row.family+') — '+new Date(row.submitted_at).toLocaleString('he-IL')));
+      (row.entries||[]).forEach(function(e,i){
+        card.appendChild(el('div',(i+1)+'. '+(e.label||'')+(e.date?' — '+e.date:'')+(e.dose?' — מנה '+e.dose:'')+(e.clarity&&e.clarity!=='קריא'?' — '+e.clarity:'')+(e.src?' — מקור: תמונה '+e.src:'')));
+      });
+      if(row.note)card.appendChild(el('div','הערות: '+row.note));
+      var imw=el('div',null,{className:'vx-subimgs'});
+      card.appendChild(imw);
+      (row.photo_paths||[]).forEach(function(p,i){
+        sb.storage.from('goa27-vax-photos').download(p).then(function(d){
+          if(d.error)return;
+          var u=URL.createObjectURL(d.data);
+          var im=el('img',null,{src:u,alt:'תמונה '+(i+1)+' של '+row.person});
+          im.onclick=function(){bigImg(u,'תמונה מהפנקס');};
+          imw.appendChild(im);
+        });
+      });
+      wrap.appendChild(card);
+    });
+  });
+}
+
 var main=document.querySelector('main');
 if(main){
   var pq=document.getElementById('personal-questionnaires');
