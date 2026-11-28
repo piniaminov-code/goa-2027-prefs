@@ -294,7 +294,7 @@
     fileSrc.buffer = buf;
     fileSrc.loop = true;
     fileSrc.connect(master);
-    fileStartOff = buf.duration ? (off % buf.duration) : 0;
+    fileStartOff = buf.duration ? (((off % buf.duration) + buf.duration) % buf.duration) : 0; // never negative (a position saved in the first 60ms can be -0.06)
     fileStartAt = ctx.currentTime + 0.06;
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(VOL_FILE, ctx.currentTime, 0.5);

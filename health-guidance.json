@@ -1,0 +1,249 @@
+{
+  "_about": "מקור הנתונים היחיד לתצוגת ההדגמה 'נושאים לשיחה במרפאת מטיילים' (#demo-health). מידע כללי בלבד, לא נבדק על ידי רופא. פריטים עם verified=true נפתחו ונקראו בעמוד הרשמי ב-2026-11-28; פריטים עם verified=false לא מוצגים בתוצאה. אין כאן שום נתון אישי.",
+  "version": "2026-11-28",
+  "checked_by": "קריאה ידנית של העמודים הרשמיים, 2026-11-28",
+  "sources": {
+    "cdc_india": {
+      "name": "CDC Travelers' Health - India (traveler view)",
+      "url": "https://wwwnc.cdc.gov/travel/destinations/traveler/none/india",
+      "checked": "2026-11-28",
+      "page_dates": "Page last reviewed Aug 25, 2026; malaria and yellow fever table rows dated Apr 23, 2025",
+      "verified": true
+    },
+    "moh_topic": {
+      "name": "משרד הבריאות - מידע בריאותי למטיילים",
+      "url": "https://www.gov.il/he/departments/topics/travelers-health",
+      "checked": "2026-11-28",
+      "verified": true
+    },
+    "moh_vaccine_pages": {
+      "name": "משרד הבריאות - עמודי ההמלצות המפורטות לחיסוני נוסעים (מקושרים מעמוד הנושא)",
+      "url": "https://www.gov.il/he/departments/topics/travelers-health",
+      "checked": "2026-11-28",
+      "verified": false,
+      "why_unverified": "העמודים המקושרים לא נפתחו. לא נבדק, בדקו באתר משרד הבריאות."
+    },
+    "who": {
+      "name": "WHO",
+      "url": null,
+      "checked": "2026-11-28",
+      "verified": false,
+      "why_unverified": "לא נפתח. לא מצוטט."
+    }
+  },
+  "items": [
+    {
+      "id": "routine",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "Make sure you are up-to-date on all routine vaccines before every trip.",
+      "topic_he": "חיסוני שגרה",
+      "question_he": "אילו מחיסוני השגרה כדאי לבדוק מול הפנקס לפני הנסיעה?",
+      "rule": {
+        "always": true
+      },
+      "condition_he": "לפני כל נסיעה: לוודא שכל חיסוני השגרה מעודכנים."
+    },
+    {
+      "id": "measles",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "All international travelers should be fully vaccinated against measles with the MMR vaccine; fully vaccinated at least 2 weeks before departure.",
+      "topic_he": "חצבת (MMR)",
+      "question_he": "מה רואים בפנקס לגבי MMR, ואיך זה מתיישב עם לוח הזמנים של שבועיים לפני היציאה?",
+      "rule": {
+        "always": true,
+        "record_key": "mmr"
+      },
+      "condition_he": "ה-CDC: כל הנוסעים לחו״ל - חיסון מלא לחצבת (MMR), לפחות שבועיים לפני היציאה."
+    },
+    {
+      "id": "hepA",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC: recommended for unvaccinated travelers one year old or older going to India (also infants 6-11 months).",
+      "topic_he": "צהבת A",
+      "question_he": "מה מצב צהבת A לפי הפנקס, ומה המרפאה אומרת על זה לנסיעה הזו?",
+      "rule": {
+        "min_age": 1,
+        "record_key": "hepA"
+      },
+      "condition_he": "ה-CDC: לנוסעים לא מחוסנים מגיל שנה ומעלה (וגם לתינוקות 6-11 חודשים)."
+    },
+    {
+      "id": "hepB",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC: recommended for unvaccinated travelers younger than 60; travelers 60 or older may get vaccinated.",
+      "topic_he": "צהבת B",
+      "question_he": "מה רואים בפנקס לגבי צהבת B, והאם יש מה לברר לקראת הנסיעה?",
+      "rule": {
+        "always": true,
+        "record_key": "hepB"
+      },
+      "condition_he": "ה-CDC: לנוסעים לא מחוסנים מתחת לגיל 60; מגיל 60 ומעלה - אפשר להתחסן."
+    },
+    {
+      "id": "typhoid",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC: recommended for most travelers; not 100% effective, so food and water habits still matter.",
+      "topic_he": "טיפוס הבטן",
+      "question_he": "מה לגבי טיפוס הבטן, ומה עוד חשוב לדעת על אוכל ומים בטיול?",
+      "rule": {
+        "always": true,
+        "record_key": "typhoid"
+      },
+      "condition_he": "ה-CDC: לרוב הנוסעים. החיסון לא יעיל ב-100%, ולכן הרגלי אוכל ומים עדיין חשובים."
+    },
+    {
+      "id": "je",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC: for long stays (a month or more), frequent travel, or higher-risk activities in rural areas; not recommended for short-term travel to urban areas.",
+      "topic_he": "דלקת מוח יפנית",
+      "question_he": "הטיול כשבועיים, בעיקר באזורי תיירות. איך התנאים של ה-CDC מתאימים לנו?",
+      "rule": {
+        "always": true,
+        "record_key": "je",
+        "trip_context": "short_stay"
+      },
+      "condition_he": "ה-CDC: לשהייה ארוכה (חודש ומעלה), לנסיעות תכופות או לפעילות בסיכון גבוה יותר (אזורים כפריים, בלי מזגן, רשתות או חלונות מרושתים); לא לנסיעה קצרה לאזורים עירוניים."
+    },
+    {
+      "id": "rabies",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC: dogs with rabies are common in India; pre-exposure vaccination depends on activities and access to prompt care - consult with a healthcare provider.",
+      "topic_he": "כלבת ומגע עם בעלי חיים",
+      "question_he": "מה עושים אם ילד ננשך או נשרט על ידי כלב או קוף, ואיך השיקולים של ה-CDC מתאימים לנו?",
+      "rule": {
+        "always": true,
+        "record_key": "rabies",
+        "kid_emphasis": true
+      },
+      "condition_he": "ה-CDC: כלבים נגועים בכלבת נפוצים בהודו. שיקולי חיסון מונע: סוג הפעילות, והאם יהיה קשה להגיע מהר לטיפול אחרי חשיפה. להתייעץ עם איש מקצוע."
+    },
+    {
+      "id": "malaria",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC recommends that travelers going to certain areas of India take prescription medicine; some medicines start days before the trip. (The page does not state Goa-specific risk.)",
+      "topic_he": "מלריה",
+      "question_he": "מה המצב לגבי המסלול שלנו (לילה בדלהי ושבועיים בגואה) בסוף אפריל - ומה מחליטים יחד עם הרופא?",
+      "rule": {
+        "always": true
+      },
+      "condition_he": "ה-CDC: לנוסעים לאזורים מסוימים בהודו - תרופת מרשם; יש העברה \"בכל רחבי המדינה\"; חלק מהתרופות מתחילים כמה ימים לפני הנסיעה; לדבר עם רופא. העמוד לא מפרט את גואה."
+    },
+    {
+      "id": "yellow_fever",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC: not recommended for India; India's entry requirement applies to travelers arriving from listed countries within 6 days.",
+      "topic_he": "קדחת צהובה ותנאי כניסה",
+      "question_he": "המסלול שלנו ת״א - דלהי - גואה. נא לאשר מולנו איך הכלל הזה נוגע לנו.",
+      "rule": {
+        "always": true
+      },
+      "condition_he": "ה-CDC: לא מומלץ להודו. כלל הכניסה של הודו נוגע למי שמגיע ממדינות ברשימה (באפריקה ובדרום אמריקה) בתוך 6 ימים."
+    },
+    {
+      "id": "counterfeit_alert",
+      "source": "cdc_india",
+      "verified": true,
+      "quote": "CDC alert about a counterfeit rabies vaccine (ABHAYRAB) in Delhi.",
+      "topic_he": "חיסונים לפני הנסיעה, לא בהודו",
+      "question_he": "מה כדאי לסדר כבר בארץ, דרך המרפאה, כדי לא להזדקק לחיסון בהודו?",
+      "rule": {
+        "always": true
+      },
+      "condition_he": "ה-CDC: התרעה על חיסון כלבת מזויף (ABHAYRAB) בדלהי."
+    },
+    {
+      "id": "moh_registry",
+      "source": "moh_topic",
+      "verified": true,
+      "quote": "עמוד 'מידע בריאותי למטיילים' מקשר לחיסונים לנוסעים לחו\"ל, מרפאת מטיילים, נשיאת תרופות, חיסון חצבת לנוסעים, ובדיקת מידע אישי במאגר החיסונים הדיגיטלי.",
+      "topic_he": "מאגר החיסונים הדיגיטלי",
+      "question_he": "אפשר להשוות את הפנקס הידני למה שמופיע במאגר החיסונים הדיגיטלי של משרד הבריאות?",
+      "rule": {
+        "always": true
+      },
+      "condition_he": "עמוד 'מידע בריאותי למטיילים' של משרד הבריאות מקשר לחיסונים לנוסעים לחו״ל, מרפאת מטיילים, נשיאת תרופות, חיסון חצבת לנוסעים, ובדיקת מידע אישי במאגר החיסונים הדיגיטלי. פרטי ההמלצות בעמודים המקושרים - לא נבדק."
+    },
+    {
+      "id": "moh_detail",
+      "source": "moh_vaccine_pages",
+      "verified": false,
+      "quote": null,
+      "topic_he": "המלצות משרד הבריאות המפורטות",
+      "question_he": null,
+      "rule": {
+        "always": true
+      }
+    },
+    {
+      "id": "who",
+      "source": "who",
+      "verified": false,
+      "quote": null,
+      "topic_he": "WHO",
+      "question_he": null,
+      "rule": {
+        "always": true
+      }
+    }
+  ],
+  "clinic_routes": [
+    {
+      "name_he": "מרפאת מטיילים דיגיטלית, מרכז רפואי וולפסון",
+      "url": "https://www.gov.il/he/service/wolfson-travelers-clinic",
+      "type": "טלפון",
+      "phone": [
+        [
+          "050-4029955",
+          ""
+        ]
+      ],
+      "hours": "א׳-ה׳ 08:00-15:00",
+      "fee": "בתשלום, הסכום לא נבדק",
+      "checked": "2026-11-28",
+      "note_he": "ייעוץ דיגיטלי: קובעים תור, מקבלים שאלון רפואי למילוי מקוון ובקשת תשלום; אחרי הייעוץ קובעים תור לחיסונים לפי הפניית הרופא. קישור הזמנה מקוון ישיר: לא נבדק."
+    },
+    {
+      "name_he": "משרד הבריאות, מחוז תל אביב - חיסונים לנוסעים",
+      "url": "https://www.gov.il/he/government-service-branches/moh-tel-aviv-vaccination-abroad",
+      "type": "טלפון",
+      "phone": [
+        [
+          "*5400",
+          "קול הבריאות"
+        ],
+        [
+          "08-6241010",
+          ""
+        ]
+      ],
+      "hours": "ימי שני 08:00-14:00 (רופא 08:00-12:30, אחות 08:00-14:00)",
+      "fee": "לא נבדק",
+      "checked": "2026-11-28",
+      "note_he": "תור רק דרך קול הבריאות. רחוב הארבעה 12, תל אביב, קומה 1, חדר 103. משרת יישובים לפי רשימה בעמוד (בהם תל אביב-יפו, רמת גן, גבעתיים, חולון, בת ים, הרצליה, בני ברק)."
+    },
+    {
+      "name_he": "מרפאת מטיילים, מרכז רפואי בני ציון, חיפה",
+      "url": "https://www.gov.il/he/departments/units/travelers_clinicbz",
+      "type": "טלפון",
+      "phone": [
+        [
+          "04-8359055",
+          ""
+        ]
+      ],
+      "hours": "קביעת תורים בטלפון, כל יום 08:00-15:00",
+      "fee": "לא נבדק",
+      "checked": "2026-11-28",
+      "note_he": "קביעת תור בטלפון."
+    }
+  ]
+}
