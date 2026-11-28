@@ -157,6 +157,53 @@ function indiaToday(){
 }
 function nowMs(){var m=/[?&]today=(\d{4}-\d{2}-\d{2})/.exec(location.search);return m?Date.parse(m[1]+'T12:00:00+05:30'):Date.now();}
 
+/* ---------- אייקונים: SVG בתוך הדף, במקום אימוג'י שלא מוצגים בכל הטלפונים ---------- */
+var ICON={
+ plane:'M2 13l20-8-6 16-4-6-6 4 1-6z',bed:'M3 18V7M3 13h18v5M21 13v-1a3 3 0 0 0-3-3h-7v4M7 11h.01',van:'M2 16V8h12l4 4h4v4zM6 18.5a1.5 1.5 0 1 0 0-.01M17 18.5a1.5 1.5 0 1 0 0-.01',
+ pin:'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM12 10h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+ ballot:'M5 11h14v9H5zM8 11V4h8v7M10 7l1.5 1.5L14 6',case:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',flag:'M5 21V4h12l-2 4 2 4H5',cross:'M4 4h16v16H4zM12 8v8M8 12h8',
+ syringe:'M14 4l6 6M17 7l-9 9-3 1 1-3 9-9M11 10l3 3M4 20l2-2',sunset:'M3 18h18M7 18a5 5 0 0 1 10 0M12 7v4M5 12l1.5 1M19 12l-1.5 1M6 21h12',beach:'M12 4a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8zM12 12v7M8 20h8',
+ wave:'M2 15c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 19c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 12V5a2 2 0 0 1 4 0M16 12V5',
+ sofa:'M4 12V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 12h20v5H2zM4 17v2M20 17v2',home:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5',
+ idea:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',doc:'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',card:'M3 6h18v12H3zM3 10h18M7 15h4',moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',
+ bag:'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',fish:'M3 12c4-6 12-6 16-1l2-3v8l-2-3c-4 5-12 5-16-1zM15 11h.01',cake:'M4 13h16v7H4zM4 16c2 1 4 1 6 0s4-1 6 0 4 1 4 0M12 13V9M12 6v.5',
+ boat:'M3 16l2 4h14l2-4zM12 3v13M12 3l6 9h-6',leaf:'M5 19C5 10 11 5 20 4c-1 9-6 15-15 15zM5 19l7-7',party:'M4 20l4-12 8 8zM14 4l1 2M19 5l-1 2M20 10h-2',
+ glass:'M7 3h10l-1 7a4 4 0 0 1-8 0zM12 14v6M8 21h8',car:'M4 16v-4l2-5h12l2 5v4zM4 16v2M20 16v2M7 13h.01M17 13h.01',food:'M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10',
+ bell:'M4 17h16M6 17a6 6 0 0 1 12 0M12 8v3M10 21h4',repeat:'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4',
+ family:'M8 7h.01M16 7h.01M8 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 20v-5a4 4 0 0 1 8 0v5M12 20v-5a4 4 0 0 1 8 0v5',
+ compass:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',palm:'M12 21v-9M12 12c-3-4-7-4-9-2M12 12c3-4 7-4 9-2M12 12c-1-4-4-7-7-7M12 12c1-4 4-7 7-7',
+ clip:'M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6',printer:'M7 8V3h10v5M5 8h14v8H5zM7 14h10v7H7z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+ ticket:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10',plug:'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',cap:'M3 15c0-5 4-8 9-8s9 3 9 8zM12 7V5M21 15h2',
+ bottle:'M10 2h4v3h-4zM9 5h6l1 3v13H8V8z',drop:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',shirt:'M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 0 1-8 0z',
+ sandal:'M8 3c3 0 5 2 5 6v9a3 3 0 0 1-6 0V6M7 10h6',pack:'M6 9a6 6 0 0 1 12 0v12H6zM9 4h6M9 14h6',cash:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+ phone:'M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z',check:'M5 12l5 5 9-10',
+ question:'M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.01',expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',person:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 20l4-6h6l4 6M7 11h10M12 7v7',
+ dot:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
+};
+var EMOJI_ICON={'🧳':'case','🏊':'wave','📅':'cal','🗳':'ballot','✈':'plane','🏨':'bed','🚐':'van','🛋':'sofa','💡':'idea','💉':'syringe','⛶':'expand','🏖':'beach','🌅':'sunset',
+ '📍':'pin','🧘':'person','🏠':'home','🗓':'cal','🗺':'map','🇮🇳':'flag','🛂':'doc','📄':'doc','🕗':'clock','💳':'card','🏥':'cross','😴':'moon','🛍':'bag','🐬':'fish','🎂':'cake',
+ '⛵':'boat','🌿':'leaf','🎉':'party','🍷':'glass','🚙':'car','🍽':'food','🛎':'bell','🔁':'repeat','👨‍👩‍👧‍👦':'family','🧭':'compass','🌴':'palm','⏰':'clock','📋':'clip',
+ '🖨':'printer','📘':'doc','🛡':'shield','🎫':'ticket','🔌':'plug','🧢':'cap','🧴':'bottle','💧':'drop','👕':'shirt','🩱':'wave','🩴':'sandal','🎒':'pack','💵':'cash',
+ '☎':'phone','✅':'check','✓':'check','🚕':'car','❓':'question'};
+var EMOJI_RE=/[\u{1F1E6}-\u{1F1FF}]{2}|(?:\p{Extended_Pictographic}|[✓⛶])(?:️|‍\p{Extended_Pictographic})*️?/gu;
+function iconEl(name){var NS='http://www.w3.org/2000/svg';var sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('class','tp-ico');sv.setAttribute('aria-hidden','true');sv.setAttribute('focusable','false');var pa=document.createElementNS(NS,'path');pa.setAttribute('d',ICON[name]||ICON.dot);sv.appendChild(pa);return sv;}
+/* מחליף אימוג'י בטקסט של האזורים החדשים באייקון SVG; לא נוגע באזור החיסונים הקיים, ב-SVG של המפה ובשדות טקסט */
+function iconize(root){
+ if(!root||!root.ownerDocument)return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||!n.nodeValue||!EMOJI_RE.test(n.nodeValue)){EMOJI_RE.lastIndex=0;return NodeFilter.FILTER_REJECT;}EMOJI_RE.lastIndex=0;
+  if(p.closest&&(p.closest('#vaccines')||p.closest('svg')||p.closest('option,select,textarea,script,style')))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});
+ var list=[],n;while((n=w.nextNode()))list.push(n);
+ list.forEach(function(t){var v=t.nodeValue,frag=document.createDocumentFragment(),last=0,m;EMOJI_RE.lastIndex=0;
+  while((m=EMOJI_RE.exec(v))){if(m.index>last)frag.appendChild(document.createTextNode(v.slice(last,m.index)));var key=m[0].replace(/️/g,'');frag.appendChild(iconEl(EMOJI_ICON[key]||'dot'));last=m.index+m[0].length;}
+  if(last<v.length)frag.appendChild(document.createTextNode(v.slice(last)));t.parentNode.replaceChild(frag,t);});
+}
+function watchIcons(){
+ var sel='.tp,#tp-demo';
+ document.querySelectorAll(sel).forEach(iconize);
+ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){var el=x.nodeType===1?x:x.parentNode;if(el&&el.closest&&el.closest(sel)&&!el.closest('#vaccines'))iconize(x.nodeType===1?x:el);});});}).observe(document.body,{childList:true,subtree:true});
+}
+
 /* ---------- סגנון ---------- */
 var css=[
 '.tp-wrap{max-width:640px;margin:0 auto;padding:0 14px}',
@@ -281,6 +328,8 @@ var css=[
 '#trip-status{padding-bottom:28px;margin-bottom:28px}',
 'footer{padding-bottom:120px!important}',
 '#trip-india.tp-full,#trip-india:fullscreen{padding-bottom:110px}',
+'.tp-ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;margin-inline-end:.15em}',
+'.tp-tag .tp-ico,.tp-who .tp-ico{width:1em;height:1em}',
 '@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tp *{transition:none!important;animation:none!important}}'
 ].join('\n');
 document.head.appendChild(h('style',{text:css}));
@@ -394,12 +443,12 @@ function buildMap(){
  svg.appendChild(sv('rect',{x:230,y:16,width:120,height:84,rx:14,fill:'#2a0d55',stroke:'#ff2bd688'}));
  svg.appendChild(sv('text',{x:290,y:36,fill:'#e8dcff','font-size':'11','font-family':'Rubik,Arial','text-anchor':'middle'},'צפון הודו'));
  svg.appendChild(sv('path',{d:'M282 82 C250 150 200 200 156 252',fill:'none',stroke:'#ff9a1f','stroke-width':'2.5','stroke-dasharray':'6 6'}));
- svg.appendChild(sv('text',{x:238,y:176,fill:'#ffd29a','font-size':'12','font-family':'Rubik,Arial','text-anchor':'middle'},'✈ AI2495 · 13.4 · ✓ הוזמן'));
+ svg.appendChild(sv('text',{x:238,y:176,fill:'#ffd29a','font-size':'12','font-family':'Rubik,Arial','text-anchor':'middle'},'טיסה AI2495 · 13.4 · הוזמן'));
  svg.appendChild(sv('circle',{cx:132,cy:110,r:7,fill:'#777',stroke:'#bbb'}));
  svg.appendChild(sv('text',{x:144,y:114,fill:'#bbb','font-size':'11','font-family':'Rubik,Arial','text-anchor':'end'},'מופה GOX - לא שלנו'));
  svg.appendChild(sv('path',{d:'M118 150 C150 230 190 330 210 410',fill:'none',stroke:'#19f0ff88','stroke-width':'2','stroke-dasharray':'2 6'}));
  svg.appendChild(sv('path',{d:'M210 410 C200 370 180 340 172 320 C164 300 156 282 150 262',fill:'none',stroke:'#19f0ff55','stroke-width':'2','stroke-dasharray':'2 6'}));
- svg.appendChild(sv('text',{x:140,y:292,fill:'#ffd29a','font-size':'11','font-family':'Rubik,Arial','text-anchor':'start'},'✈ AI2510 · 27.4 · ✓ הוזמן'));
+ svg.appendChild(sv('text',{x:140,y:292,fill:'#ffd29a','font-size':'11','font-family':'Rubik,Arial','text-anchor':'start'},'טיסה AI2510 · 27.4 · הוזמן'));
  var panel=h('div',{cls:'tp-panel'});var mstat=h('p',{cls:'tp-sr',attrs:{role:'status'}});
  var btns=h('div',{cls:'tp-mapbtns',attrs:{role:'group','aria-label':'בחירת אזור'}});
  var nodes={};
@@ -436,7 +485,10 @@ function buildMap(){
 /* VotesStore: שני מימושים מאחורי דגל אחד.
    REMOTE_VOTES=false (ברירת מחדל, וכך באתר החי): הצבעה אישית במכשיר בלבד, localStorage.
    המימוש המשותף הוא הכנה בלבד: אין לו כתובת שרת באתר, והוא נבדק רק מול mock מקומי (#demo-votes). */
-var REMOTE_VOTES=false;
+/* כבוי כברירת מחדל. נדלק רק אם הדף מגדיר במפורש window.GoaTripConfig = {remoteVotes:{enabled:true, base, castPath, tallyPath, params, apiKey}}.
+   באתר אין הגדרה כזו, ולכן ההצבעה באתר החי נשארת אישית במכשיר. */
+var REMOTE_CFG=(window.GoaTripConfig&&window.GoaTripConfig.remoteVotes)||null;
+var REMOTE_VOTES=!!(REMOTE_CFG&&REMOTE_CFG.enabled===true&&REMOTE_CFG.base&&REMOTE_CFG.castPath&&REMOTE_CFG.tallyPath);
 var VotesStore={
  local:function(){
   var KEY='goa27trip_votes';
@@ -452,15 +504,16 @@ var VotesStore={
  /* cfg: {base, castPath, tallyPath, apiKey, fetchImpl} - כולם חובה, אין ברירות מחדל. קוד משפחה = סוד שהמארגן מחלק. */
  remote:function(cfg){
   var f=cfg.fetchImpl||window.fetch.bind(window);
+  var P=cfg.params||{code:'code',decision:'decision',option:'option'}; /* שמות הפרמטרים בצד השרת */
   function rpc(name,body){
    return f(cfg.base+'/'+name,{method:'POST',headers:{'apikey':cfg.apiKey,'Authorization':'Bearer '+cfg.apiKey,'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){if(!r.ok)return r.text().then(function(t){var e=new Error('remote-'+r.status);e.detail=t;throw e;});return r.json();});
   }
   return {
    kind:'remote',shared:true,
-   cast:function(code,decision,opt){return rpc(cfg.castPath,{code:String(code),decision:decision,option:opt==null?null:String(opt)}).then(function(res){if(res&&res.ok===false){var e=new Error('remote-403');e.detail=res.error;throw e;}return res;});},
+   cast:function(code,decision,opt){var b={};b[P.code]=String(code);b[P.decision]=decision;b[P.option]=opt==null?null:String(opt);return rpc(cfg.castPath,b).then(function(res){if(res&&res.ok===false){var e=new Error('remote-403');e.detail=res.error;throw e;}return res;});},
    /* מחזיר {per_family:[{family, option}], totals:{option:count}} */
-   tally:function(decision){return rpc(cfg.tallyPath,{decision:decision});}
+   tally:function(decision){var b={};b[P.decision]=decision;return rpc(cfg.tallyPath,b);}
   };
  }
 };
@@ -482,6 +535,7 @@ function voteOptions(container,d,selected,onPick){
 window.GoaTripData={phoneLine:phoneLine,DECISIONS:DECISIONS,FAMILIES:FAMILIES,voteOptions:voteOptions,h:h,tagEl:tagEl,familyPicker:familyPicker,copyText:copyText,fam:fam};
 
 function buildVote(){
+ if(REMOTE_VOTES)return buildSharedVote(REMOTE_CFG);
  var store=VotesStore.local(); /* REMOTE_VOTES כבוי: באתר החי תמיד מקומי */
  var s=h('section',{id:'trip-vote',cls:'card tp'});
  s.appendChild(h('h2',{text:'🗳️ מצביעים על ההחלטות הפתוחות'}));
@@ -513,6 +567,50 @@ function buildVote(){
   refocus(body,fk);
  }
  draw();s.appendChild(body);
+ return s;
+}
+
+/* הצבעה משותפת: רק כש-REMOTE_VOTES דלוק. קוד המשפחה נשמר ב-sessionStorage בלבד. */
+function buildSharedVote(cfg){
+ var store=VotesStore.remote(cfg);
+ var s=h('section',{id:'trip-vote',cls:'card tp'});
+ s.appendChild(h('h2',{text:'🗳️ מצביעים על ההחלטות הפתוחות'}));
+ s.appendChild(h('p',{cls:'tp-local',text:'הצבעה משותפת למשפחות'}));
+ s.appendChild(h('p',{cls:'tp-sub',text:'כל משפחה מצביעה עם הקוד שקיבלה מהמארגן. כולם רואים את הבחירה של כל משפחה ואת הסיכום. שום דבר לא מוזמן.'}));
+ var code='';try{code=sessionStorage.getItem('goa27trip_code')||'';}catch(e){}
+ var myFamily=null;
+ var inp=h('input',{type:'text',id:'tp-vote-code',autocomplete:'off',dir:'ltr',value:code,attrs:{'aria-describedby':'tp-vote-msg'}});
+ var msg=h('p',{cls:'tp-err',id:'tp-vote-msg',attrs:{role:'alert'}});
+ var who=h('p',{cls:'tp-note',attrs:{role:'status'}});
+ function fail(t){msg.textContent=t;inp.setAttribute('aria-invalid','true');inp.focus();}
+ function errText(e){return e.message==='remote-403'?'הקוד לא מוכר. בודקים שוב מול המארגן.':(/^remote-4/.test(e.message)?'הבקשה לא התקבלה. נסו שוב.':'אין חיבור כרגע - ההצבעה לא נשמרה. נסו שוב בעוד רגע.');}
+ var save=h('button',{type:'button',text:'שמירת הקוד בטלפון לביקור הזה',onclick:function(){code=inp.value.trim();try{sessionStorage.setItem('goa27trip_code',code);}catch(e){}msg.textContent='';inp.removeAttribute('aria-invalid');who.textContent=code?'הקוד נשמר עד סגירת הדפדפן.':'';}});
+ s.appendChild(h('div',{cls:'tp-box'},[h('label',{cls:'tp-lbl',htmlFor:'tp-vote-code',text:'קוד המשפחה'}),inp,h('div',{cls:'tp-row'},[save]),msg,who]));
+ var body=h('div');s.appendChild(body);
+ function draw(){
+  var fk=focusKey();
+  body.replaceChildren();
+  DECISIONS.forEach(function(d){
+   var box=h('div',{cls:'tp-dec',attrs:{role:'group','aria-label':d.q}});
+   box.appendChild(h('h3',null,[d.q+' ',tagEl('o')]));
+   var res=h('div',{cls:'tp-panel'});
+   store.tally(d.id).then(function(t){
+    var mine=null;(t.per_family||[]).forEach(function(p){if(myFamily&&p.family===myFamily)mine=+p.option;});
+    voteOptions(box,d,mine,function(i){
+     code=inp.value.trim();msg.textContent='';inp.removeAttribute('aria-invalid');
+     if(!code){fail('צריך להזין את קוד המשפחה קודם.');return;}
+     store.cast(code,d.id,mine===i?null:i).then(function(r){myFamily=r&&r.family||myFamily;who.textContent=myFamily?'מצביעים בתור משפחת '+myFamily:'';draw();},function(e){fail(errText(e));});
+    });
+    box.appendChild(res);
+    if(!t.per_family||!t.per_family.length){res.appendChild(h('p',{text:'עוד אין קולות בהחלטה הזו.'}));}
+    else{var ul=h('ul');t.per_family.forEach(function(p){ul.appendChild(h('li',{text:'משפחת '+p.family+': '+(d.opts[+p.option]?d.opts[+p.option][0]:'?')}));});res.appendChild(ul);
+     var tl=h('ul');Object.keys(t.totals||{}).forEach(function(o){tl.appendChild(h('li',{text:(d.opts[+o]?d.opts[+o][0]:'?')+' - '+t.totals[o]}));});res.appendChild(h('p',{cls:'tp-note',text:'סיכום:'}));res.appendChild(tl);}
+    refocus(body,fk);
+   },function(e){box.appendChild(h('p',{cls:'tp-err',text:errText(e)}));});
+   body.appendChild(box);
+  });
+ }
+ draw();
  return s;
 }
 
@@ -716,6 +814,6 @@ function maybeDemo(){
  var sc=document.createElement('script');sc.id='tp-demo-js';sc.src='demo.js?v=1';sc.onload=function(){if(window.GoaDemo)window.GoaDemo.open(location.hash);};document.body.appendChild(sc);
 }
 window.addEventListener('hashchange',maybeDemo);
-function start(){mount();maybeDemo();}
+function start(){mount();watchIcons();maybeDemo();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

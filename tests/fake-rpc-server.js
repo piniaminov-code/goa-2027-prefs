@@ -15,13 +15,15 @@ http.createServer((req,res)=>{
   let body={};try{body=JSON.parse(b||'{}')}catch(e){return send(res,400,{message:'bad json'})}
   log.push({url:req.url,apikey:req.headers.apikey,body});
   const name=req.url.split('/').pop();
-  const d=body.decision;if(!(d in DEC))return send(res,400,{message:'unknown or closed decision'});
+  const pick=(a,b)=>Object.prototype.hasOwnProperty.call(body,a)?body[a]:body[b];
+  const d=pick('p_decision','decision');if(!(d in DEC))return send(res,400,{message:'unknown or closed decision'});
   if(name==='cast'){
-   const fam=HASH[sha(String(body.code||''))];
+   const fam=HASH[sha(String(pick('p_code','code')||''))];
    if(!fam)return send(res,200,{ok:false,error:'invalid family code'});
    votes[d]=votes[d]||{};
-   if(body.option==null)delete votes[d][fam];
-   else{if(!(+body.option>=0&&+body.option<DEC[d]))return send(res,400,{message:'invalid option'});votes[d][fam]=String(body.option);}
+   const opt=pick('p_option','option');
+   if(opt==null)delete votes[d][fam];
+   else{if(!(+opt>=0&&+opt<DEC[d]))return send(res,400,{message:'invalid option'});votes[d][fam]=String(opt);}
    return send(res,200,{ok:true,family:LABEL[fam]});
   }
   if(name==='tally'){

@@ -1,26 +1,28 @@
 /* Browser checks for the trip hub. Run from the repo root:
      python3 -m http.server 8765 &   (static site)
      node tests/run-tests.js
-   Starts tests/fake-rpc-server.js on 8766 itself. Every request to *.supabase.co is
-   aborted, so nothing reaches the real project. Vaccine test uses a synthetic entry
+   Starts tests/fake-rpc-server.js on 8766 itself. Every request to a host outside the
+   allowlist below is aborted, so nothing reaches any real backend. Vaccine test uses a synthetic entry
    in a fresh private context and deletes it; it never reads stored vaccine data. */
 const {chromium}=require('playwright');
 const {spawn}=require('child_process');
 const path=require('path');
 const BASE='http://localhost:8765/index.html';
+/* Only these hosts may be reached in tests; everything else (any real backend) is aborted. */
+const ALLOW=/^(localhost|127\.0\.0\.1|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/;
 const results=[];let fails=0;
 function check(name,ok,detail){results.push([ok?'PASS':'FAIL',name+(typeof SUF==='string'?SUF:''),detail||'']);if(!ok)fails++;}
 
 async function newPage(browser,opts={}){
  const ctx=await browser.newContext({viewport:opts.viewport||CURVP});
  const page=await ctx.newPage();
- const errors=[],supabase=[];
+ const errors=[],blocked=[];
  page.on('pageerror',e=>errors.push('pageerror: '+e.message));
  page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
  page.on('requestfailed',r=>errors.push('requestfailed: '+r.url().slice(0,90)+' '+r.failure().errorText));
- await page.route('**/*',r=>{const u=r.request().url();if(u.includes('supabase.co')){supabase.push(r.request().method()+' '+u.slice(0,80));return r.abort();}return r.continue();});
+ await page.route('**/*',r=>{const u=r.request().url();if(!ALLOW.test(new URL(u).hostname)){blocked.push(r.request().method()+' '+u.slice(0,80));return r.abort();}return r.continue();});
  page.on('dialog',d=>d.accept());
- return {ctx,page,errors,supabase};
+ return {ctx,page,errors,blocked};
 }
 async function enter(page,hash=''){await page.goto(BASE+hash,{waitUntil:'load'});await page.evaluate(()=>{const b=document.getElementById('goa-enter');if(b)b.click();});await page.waitForTimeout(800);}
 /* The only tolerated error: the sandbox blocks cdn.jsdelivr.net, which the existing vaccines.js loads at startup. */
@@ -36,7 +38,7 @@ let CURVP={width:390,height:844},SUF='';
  try{
   /* 1. Load and presence, phone + desktop */
   for(const vp of [{width:390,height:844},{width:1280,height:900}]){
-   const {page,errors,supabase,ctx}=await newPage(browser,{viewport:vp});
+   const {page,errors,blocked,ctx}=await newPage(browser,{viewport:vp});
    await enter(page);
    const ids=await page.evaluate(()=>['trip-status','trip-india','trip-days','trip-map','trip-vote','trip-fly'].filter(i=>{const e=document.getElementById(i);return e&&e.offsetHeight>0;}));
    check(`six sections visible @${vp.width}`,ids.length===6,ids.join(','));
@@ -45,7 +47,7 @@ let CURVP={width:390,height:844},SUF='';
    const order=await page.evaluate(()=>{const s=document.getElementById('trip-status');return s.parentElement.previousElementSibling&&s.parentElement.previousElementSibling.matches('header.hero');});
    check(`status strip directly under hero @${vp.width}`,order);
    check(`no own console errors on load @${vp.width}`,ownErrors(errors).length===0,ownErrors(errors).join(' | '));
-   check(`no Supabase requests at all on load @${vp.width}`,supabase.length===0,supabase.join(' | ')||'none');
+   check(`no requests to hosts outside the allowlist on load @${vp.width}`,blocked.length===0,blocked.join(' | ')||'none');
    const existing=await page.evaluate(()=>({pq:!!document.getElementById('personal-questionnaires'),chat:!!document.getElementById('goa-chat-btn'),music:!!document.getElementById('goa-music'),kids:!!document.getElementById('kidsworld-link'),gal:!!document.getElementById('gal-link'),recs:!!document.getElementById('recs'),vax:!!document.getElementById('vaccines')}));
    check(`existing features present @${vp.width}`,Object.values(existing).every(Boolean),JSON.stringify(existing));
    await ctx.close();
@@ -238,8 +240,40 @@ let CURVP={width:390,height:844},SUF='';
     await ctx.close();}
   }
 
+  /* 12. Icons: new sections show inline SVG icons, no emoji characters left; existing site emoji untouched */
+  {const {page,ctx}=await newPage(browser);await enter(page);
+   await page.evaluate(()=>{document.querySelectorAll('#trip-fly details').forEach(d=>{if(d.id!=='tp-vax-fold')d.open=true;});document.querySelector('#trip-days .tp-row button').click();});await page.waitForTimeout(300);
+   const r=await page.evaluate(()=>{const re=/[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}|⛶/u;const left=[];
+    document.querySelectorAll('.tp').forEach(sec=>{const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentNode;if(p.closest('#vaccines')||p.closest('svg')||p.closest('option,select'))continue;if(re.test(n.nodeValue))left.push(n.nodeValue.trim().slice(0,20));}});
+    const recs=document.querySelector('#recs summary').textContent;
+    return {left,icons:document.querySelectorAll('.tp .tp-ico').length,recsEmoji:re.test(recs)};});
+   check('new sections: no emoji characters left in text',r.left.length===0,r.left.slice(0,5).join(' | ')||'none');
+   check('new sections: inline SVG icons rendered',r.icons>40,String(r.icons));
+   check('existing site emoji unchanged (recommendations)',r.recsEmoji===true);
+   await ctx.close();}
+
+  /* 13. Shared voting client (off by default; enabled only by explicit config) against the local fake server */
+  {const cfg={remoteVotes:{enabled:true,base:'http://127.0.0.1:8766/rpc',castPath:'cast',tallyPath:'tally',params:{code:'p_code',decision:'p_decision',option:'p_option'},apiKey:'test-only-not-a-key'}};
+   async function sharedPage(){const o=await newPage(browser);await o.page.addInitScript(c=>{window.GoaTripConfig=c;},cfg);await enter(o.page);await o.page.waitForSelector('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button');return o;}
+   const a=await sharedPage();
+   check('shared mode label',(await a.page.textContent('#trip-vote .tp-local')).trim()==='הצבעה משותפת למשפחות');
+   await a.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(1)');await a.page.waitForTimeout(200);
+   check('shared: needs a family code first',(await a.page.textContent('#tp-vote-msg')).includes('קוד המשפחה'));
+   await a.page.fill('#tp-vote-code','WRONG');await a.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(1)');await a.page.waitForTimeout(300);
+   check('shared: wrong code rejected',(await a.page.textContent('#tp-vote-msg')).includes('הקוד לא מוכר'));
+   await a.page.fill('#tp-vote-code','TEST-AMN-0001');await a.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(2)');
+   await a.page.waitForFunction(()=>document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel')&&document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel').textContent.includes('משפחת אמינוב'));
+   const b=await sharedPage();
+   await b.page.fill('#tp-vote-code','TEST-TPR-0002');await b.page.click('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(2)');
+   await b.page.waitForFunction(()=>{const p=document.querySelector('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');return p&&p.textContent.includes('משפחת טפר');});
+   const seen=await b.page.textContent('#trip-vote .tp-dec:nth-of-type(3) .tp-panel');
+   check('shared: second family sees both votes and the total',seen.includes('משפחת אמינוב')&&seen.includes('משפחת טפר')&&seen.includes('Sobit Sarovar Portico - 2'),seen.replace(/\s+/g,' ').slice(0,120));
+   const pressed=await b.page.$eval('#trip-vote .tp-dec:nth-of-type(3) .tp-opts button:nth-child(2)',e=>e.getAttribute('aria-pressed'));check('shared: own family choice shown as selected',pressed==='true');
+   check('shared: code kept only in sessionStorage',await b.page.evaluate(()=>sessionStorage.getItem('goa27trip_code')===null&&!Object.keys(localStorage).some(k=>/code/.test(k))));
+   await a.ctx.close();await b.ctx.close();}
+
   /* 11. Reduced motion respected */
-  {const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const page=await ctx.newPage();await page.route('**/*supabase.co/**',r=>r.abort());await enter(page);
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const page=await ctx.newPage();await page.route('**/*',r=>ALLOW.test(new URL(r.request().url()).hostname)?r.continue():r.abort());await enter(page);
    const anim=await page.$eval('#goa-enter',e=>getComputedStyle(e).animationName).catch(()=>'none(removed)');check('reduced motion: splash pulse off',/none/.test(anim),anim);await ctx.close();}
  }catch(e){check('runner crashed',false,e.stack);}
  await browser.close();fake.kill();
