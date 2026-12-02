@@ -29,7 +29,7 @@ function xy(k) { var ll = P[k].ll; return [(ll[1] - minLng) * kx * 1000, (maxLat
 function fit(list, pad) {
   var xs = list.map(function (k) { return xy(k)[0]; }), ys = list.map(function (k) { return xy(k)[1]; });
   var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-  var w = Math.max(x1 - x0, 12), h = Math.max(y1 - y0, 12), p = Math.max(w, h) * (pad || 0.18);
+  var w = Math.max(x1 - x0, 12), h = Math.max(y1 - y0, 12), p = Math.max(w, h) * (pad || 0.25);
   return [x0 - p - (Math.max(w, h) - w) / 2, y0 - p - (Math.max(w, h) - h) / 2, Math.max(w, h) + 2 * p, Math.max(w, h) + 2 * p];
 }
 
@@ -38,9 +38,9 @@ var AREAS = [
   ['north', 'צפון', keys.filter(function (k) { return area(k) === 'north'; })],
   ['palolem', 'פאלולם', keys.filter(function (k) { return area(k) === 'palolem'; })],
   ['south', 'דרום', keys.filter(function (k) { return area(k) === 'south'; })],
-  ['inland', 'טיול היום', keys.filter(function (k) { return area(k) === 'inland'; })]
+  ['inland', 'טיול יום: דודסאגר', keys.filter(function (k) { return area(k) === 'inland'; })]
 ];
-var NAMES = { north: 'צפון גואה', palolem: 'פאלולם ואגונדה', south: 'סיום בדרום', inland: 'טיול היום: דודסאגר ותבלינים', delhi: 'דלהי', home: 'בית' };
+var NAMES = { north: 'צפון גואה', palolem: 'פאלולם ואגונדה', south: 'סיום בדרום', inland: 'טיול יום: דודסאגר ותבלינים', delhi: 'דלהי', home: 'בית' };
 
 /* ---------- drawing ---------- */
 var view = fit(keys), dayNow = 0, sel = null, pts = {};
@@ -60,8 +60,12 @@ keys.forEach(function (k) {
 
 function paint() {
   svg.setAttribute('viewBox', view.join(' '));
-  var w = view[2], r = w * 0.016, fs = w * 0.03, labels = w < 260 || dayNow;
-  var order = dayNow ? dayStops(dayNow) : [], placed = [];
+  // sizes in screen pixels, whatever the zoom: px = map units per CSS pixel ("meet" keeps the larger ratio)
+  var w = view[2], px = Math.max(view[2] / (svg.clientWidth || 340), view[3] / (svg.clientHeight || 340));
+  var r = 6 * px, fs = 13 * px, labels = px < 0.75 || dayNow;
+  var order = dayNow ? dayStops(dayNow) : [];
+  // every visible dot is occupied space, so a label never covers another point
+  var placed = keys.filter(function (k) { return !dayNow || order.indexOf(k) >= 0; }).map(function (k) { var p = pts[k].p, d = (dayNow ? 10 : 7) * px; return [p[0] - d, p[1] - d, 2 * d, 2 * d]; });
   // labels: below the point, else above, else hidden (the name is still in the details panel and the list)
   function spot(x, y, len) {
     var wd = len * fs * 0.56, hd = fs * 1.1;
@@ -79,23 +83,28 @@ function paint() {
     var o = pts[k], idx = order.indexOf(k), inDay = !dayNow || idx >= 0;
     var dot = o.g.querySelector('.dot'), hit = o.g.querySelector('.hit');
     dot.setAttribute('r', (k === sel ? 1.5 : 1) * r * (dayNow && inDay ? 1.6 : 1));
-    hit.setAttribute('r', Math.max(r * 2.4, w * 0.035));
+    hit.setAttribute('r', 22 * px);
     o.g.classList.toggle('dim', !inDay); o.g.classList.toggle('sel', k === sel);
     var label = (labels && inDay) || k === sel ? (P[k].n.length > 26 ? P[k].n.slice(0, 24) + '…' : P[k].n) : '';
     var ly = label ? spot(o.p[0], o.p[1], label.length) : null;
     o.t.textContent = ly == null ? '' : label;
-    o.t.setAttribute('y', ly == null ? o.p[1] : ly); o.t.setAttribute('font-size', fs);
-    o.n.textContent = idx >= 0 ? String(idx + 1) : ''; o.n.setAttribute('font-size', r * 1.4); o.n.setAttribute('y', o.p[1] + r * 0.5);
-    if (!inDay) o.g.setAttribute('tabindex', '-1'); else o.g.setAttribute('tabindex', '0');
+    o.t.setAttribute('y', ly == null ? o.p[1] : ly); o.t.setAttribute('font-size', fs); o.t.setAttribute('stroke-width', 3 * px);
+    o.n.textContent = idx >= 0 ? String(idx + 1) : ''; o.n.setAttribute('font-size', 11 * px); o.n.setAttribute('y', o.p[1] + 4 * px);
+    // only points that can be seen and used are in the Tab order; in a day, the name says the stop number
+    var inView = o.p[0] >= view[0] && o.p[0] <= view[0] + view[2] && o.p[1] >= view[1] && o.p[1] <= view[1] + view[3];
+    o.g.setAttribute('tabindex', inDay && inView ? '0' : '-1');
+    o.g.setAttribute('aria-label', (idx >= 0 ? (idx + 1) + '. ' : '') + P[k].n);
   });
   gLine.replaceChildren();
-  if (order.length > 1) gLine.appendChild(s('polyline', { points: order.map(function (k) { return xy(k).join(','); }).join(' '), 'stroke-width': w * 0.006, 'stroke-dasharray': (w * 0.015) + ' ' + (w * 0.01) }));
+  if (order.length > 1) gLine.appendChild(s('polyline', { points: order.map(function (k) { return xy(k).join(','); }).join(' '), 'stroke-width': 2.5 * px, 'stroke-dasharray': (6 * px) + ' ' + (4 * px) }));
+  // Tab order follows the route: the day's stops go last in the drawing, in stop order
+  order.forEach(function (k) { gPts.appendChild(pts[k].g); });
   // scale bar: 1 or 5 or 10 km
   var km = w * 0.111 > 30 ? 10 : w * 0.111 > 8 ? 5 : 1, len = km / 0.111;
   var sb = s('g', { 'class': 'scale' });
   var y = view[1] + view[3] * 0.96, x = view[0] + view[2] * 0.04;
-  sb.appendChild(s('line', { x1: x, y1: y, x2: x + len, y2: y, 'stroke-width': w * 0.005 }));
-  var tx = s('text', { x: x, y: y - w * 0.012, 'font-size': w * 0.028 }); tx.textContent = km + ' ק״מ (קו אווירי)'; sb.appendChild(tx);
+  sb.appendChild(s('line', { x1: x, y1: y, x2: x + len, y2: y, 'stroke-width': 2 * px }));
+  var tx = s('text', { x: x, y: y - 5 * px, 'font-size': 12 * px }); tx.textContent = km + ' ק״מ (קו אווירי)'; sb.appendChild(tx);
   gLine.appendChild(sb);
 }
 
@@ -152,7 +161,7 @@ function setDay(d, quiet) {
   Object.keys(areaBtns).forEach(function (k) { areaBtns[k].setAttribute('aria-pressed', 'false'); });
   if (d) {
     var st = dayStops(d), x = G.DAYS.filter(function (y) { return y.d === d; })[0];
-    view = fit(st, st.length > 1 ? 0.18 : 2);
+    view = fit(st, st.length > 1 ? 0.25 : 2);
     var skipped = x.stops.filter(function (t) { return !P[t[0]].ll; }).map(function (t) { return P[t[0]].n; }).filter(function (n, i, all) { return all.indexOf(n) === i; });
     cap.textContent = d + '.4: ' + st.length + ' עצירות על המפה, לפי הסדר' + (skipped.length ? '. בלי מיקום באתר: ' + skipped.join(', ') : '');
   } else { view = fit(keys); cap.textContent = 'כל המקומות בטיול: ' + keys.length; }
@@ -173,7 +182,8 @@ document.getElementById('zoomIn').addEventListener('click', function () { zoom(0
 document.getElementById('zoomOut').addEventListener('click', function () { zoom(1.6); });
 
 /* ---------- list of all places (an accessible alternative to the map) ---------- */
-var listBox = document.getElementById('placeList');
+var listBox = document.getElementById('placeList'); listBox.replaceChildren();
+document.querySelector('.zoom').hidden = false;
 ['north', 'palolem', 'inland', 'south'].forEach(function (a) {
   var ks = keys.filter(function (k) { return area(k) === a; });
   if (!ks.length) return;
@@ -199,5 +209,6 @@ var qd = /[?&]d=(\d{1,2})/.exec(location.search), qp = /[?&]p=(\w+)/.exec(locati
 var startDay = qd && G.DAYS.some(function (x) { return x.d === +qd[1] && dayStops(x.d).length; }) ? +qd[1] : 0;
 if (startDay) setDay(startDay); else setArea('all');
 if (qp && pts[qp[1]]) select(qp[1], false);
+var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(paint, 120); });
 window.GOA_MAP = { keys: keys, xy: xy, dayStops: dayStops };
 })();

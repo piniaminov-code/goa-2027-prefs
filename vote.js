@@ -131,14 +131,13 @@ ready(function () {
         if (!inp.checked) return;
         state[current] = state[current] || {};
         state[current][q.id] = o.id;
-        save(); paintTally();
+        save(); paintTally(); say('נשמר בדפדפן הזה (הדגמה): ' + o.t);
       });
       lab.appendChild(inp); lab.appendChild(el('span', null, o.t));
       fs.appendChild(lab);
     });
     card.appendChild(fs);
     var tb = el('div', 'tally');
-    tb.setAttribute('aria-live', 'polite');
     card.appendChild(tb);
     tallyBoxes[q.id] = tb;
     qBox.appendChild(card);
@@ -153,14 +152,15 @@ ready(function () {
 
   function votersCount() { return FAMILIES.filter(function (f) { return state[f.id] && Object.keys(state[f.id]).length; }).length; }
 
-  var votersEl = document.getElementById('voters');
+  var votersEl = document.getElementById('voters'), sr = document.getElementById('voteStatus');
+  function say(msg) { if (sr) { sr.textContent = ''; setTimeout(function () { sr.textContent = msg; }, 50); } }
   function paintTally() {
     var t = tally(state);
     votersEl.textContent = votersCount() + ' מתוך ' + FAMILIES.length + ' משפחות לדוגמה הצביעו (בדפדפן הזה בלבד).';
     QUESTIONS.forEach(function (q) {
       var box = tallyBoxes[q.id];
       box.replaceChildren();
-      box.appendChild(el('h3', null, 'ספירה מקומית (הדגמה)'));
+      box.appendChild(el('p', 'thead', 'ספירה מקומית (הדגמה)'));
       var total = 0;
       q.opts.forEach(function (o) { total += t[q.id][o.id]; });
       box.appendChild(el('p', 'tcount', total + ' מתוך ' + FAMILIES.length + ' משפחות לדוגמה הצביעו על השאלה הזו'));
@@ -183,7 +183,7 @@ ready(function () {
     if (!confirm('לנקות את כל בחירות ההדגמה בדפדפן הזה?')) return;
     state = {};
     if (canStore) { try { localStorage.removeItem(KEY); } catch (e) {} }
-    syncChoices(); paintTally();
+    syncChoices(); paintTally(); say('ההדגמה אופסה');
   });
 
   var cp = document.getElementById('copyVote');
@@ -196,7 +196,7 @@ ready(function () {
       q.opts.forEach(function (o) { lines.push('• ' + o.t + ': ' + t[q.id][o.id]); });
     });
     var txt = lines.join('\n');
-    function done(ok) { cp.textContent = ok ? '✓ הסיכום הועתק' : 'ההעתקה לא הצליחה'; setTimeout(function () { cp.textContent = '📋 העתקת הסיכום'; }, 3000); }
+    function done(ok) { cp.textContent = ok ? '✓ הסיכום הועתק' : 'ההעתקה לא הצליחה'; say(cp.textContent); setTimeout(function () { cp.textContent = '📋 העתקת הסיכום'; }, 3000); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
     else done(false);
   });

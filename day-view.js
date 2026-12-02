@@ -43,7 +43,13 @@ function render(x, opts) {
   var fl = flightsOn(x.d);
   if (fl.length) {
     var fb = el('ul', 'ag-flights'); fb.setAttribute('aria-label', 'טיסות היום');
-    fl.forEach(function (f) { fb.appendChild(el('li', '', '✈️ ' + f.code + ' · ' + P[f.from].n + ' ' + f.dep.split('·')[1].trim() + ' ← ' + P[f.to].n + ' ' + f.arr.split('·')[1].trim() + (f.note ? ' · ' + f.note : ''))); });
+    fl.forEach(function (f) {
+      // each time stands on its own, so it never runs into a terminal number or a code in brackets
+      var li = el('li', '', '✈️ ' + f.code + ' · המראה ');
+      li.appendChild(el('b', '', f.dep.split('·')[1].trim())); li.appendChild(document.createTextNode(' מ' + P[f.from].n + ' ← נחיתה '));
+      li.appendChild(el('b', '', f.arr.split('·')[1].trim())); li.appendChild(document.createTextNode(' ב' + P[f.to].n + (f.note ? ' · ' + f.note : '')));
+      fb.appendChild(li);
+    });
     card.appendChild(fb);
   }
   if (x.bring && x.bring.length) {
@@ -55,8 +61,8 @@ function render(x, opts) {
   var ol = el('ol', 'ag-stops'), prev = null, seen = {};
   x.stops.forEach(function (s, i) {
     var k = s[0], p = P[k];
-    if (prev && prev !== k) ol.appendChild(el('li', 'ag-leg', legText(prev, k)));
     var li = el('li', 'ag-stop' + (s[3] ? ' opt' : ''));
+    if (prev && prev !== k) li.appendChild(el('p', 'ag-leg', legText(prev, k)));
     li.appendChild(el('span', 'ag-tm', s[1] || ''));
     var main = el('div', 'ag-main'), line = el('div', 'ag-name');
     var nm = (seen[k] && p.sn) ? p.sn : p.n; seen[k] = 1;

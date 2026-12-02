@@ -1,7 +1,7 @@
 /* Goa 2027: itinerary (day.html), trip mode (trip.html), map (map.html) and preflight (pack.html). Extends plan.css. */
 
 /* ---------- agenda card (day-view.js) ---------- */
-.agenda{margin:14px 0;border-radius:18px;background:linear-gradient(165deg,#1d0a4af2,#0f0732f2);border:1px solid #ffffff22;border-top:4px solid var(--c);box-shadow:0 10px 30px #0006;padding:14px}
+.agenda{scroll-margin-top:84px;margin:14px 0;border-radius:18px;background:linear-gradient(165deg,#1d0a4af2,#0f0732f2);border:1px solid #ffffff22;border-top:4px solid var(--c);box-shadow:0 10px 30px #0006;padding:14px}
 .ag-head{display:flex;gap:12px;align-items:flex-start}
 .ag-date{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;min-width:58px;padding:6px 4px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,#120636);font-size:12px;color:var(--soft);line-height:1.25}
 .ag-date b{font-size:28px;font-weight:900;line-height:1;color:var(--c)}
@@ -22,7 +22,8 @@
 .ag-note{margin:2px 0 0;font-size:14px;color:#ddd0fb;overflow-wrap:anywhere}
 .ag-stop.opt .ag-name{color:#e4dafc}
 .ag-map{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid #19f0ff55;background:#19f0ff10;text-decoration:none;font-size:18px}
-.ag-leg{margin:0 0 0;padding:2px 0 6px 0;padding-inline-start:70px;font-size:13px;color:#c9f7ff}
+.ag-leg{grid-column:1/-1;margin:0 0 2px;padding-inline-start:70px;font-size:13px;color:#c9f7ff}
+.ag-flights b{color:#fff}
 .ag-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .ag-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border-radius:12px;background:#19f0ff14;border:1px solid #19f0ff66;color:#bff9ff;text-decoration:none;font-weight:700;font-size:14px}
 .agenda details.rain ul{margin:0;padding:0 30px 10px 12px;font-size:14px}
@@ -57,6 +58,8 @@ html.bigtext .ag-ht h3{font-size:24px}
 html.bigtext .ag-tm{font-size:15px}
 html.bigtext .ag-stop{grid-template-columns:72px 1fr 44px}
 html.bigtext .ag-leg{padding-inline-start:80px}
+html.bigtext .ag-notes,html.bigtext .agenda details.rain ul,html.bigtext details.rain>summary,html.bigtext .ag-sub,html.bigtext .ag-btn,html.bigtext .quick a,html.bigtext .lead,html.bigtext .ag-date{font-size:17px}
+html.bigtext .tom .tom-t{font-size:20px}
 
 /* ---------- map ---------- */
 .mapctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
@@ -67,11 +70,12 @@ html.bigtext .ag-leg{padding-inline-start:80px}
 #map{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:72vh;touch-action:manipulation}
 #map .pt{cursor:pointer;outline:none}
 #map .pt .hit{fill:transparent}
-#map .pt .dot{fill:var(--c);stroke:#0b0420;stroke-width:.4%}
+#map .pt .dot{fill:var(--c);stroke:#0b0420;stroke-width:1.5px;vector-effect:non-scaling-stroke}
 #map .pt.sel .dot{stroke:#fff}
-#map .pt:focus-visible .hit{fill:#19f0ff33;stroke:var(--cyan)}
-#map .pt.dim{opacity:.22}
-#map .pt text{fill:#fff;text-anchor:middle;font-family:Rubik,Arial,sans-serif;font-weight:700;paint-order:stroke;stroke:#0b0420;stroke-width:.35%;stroke-linejoin:round;pointer-events:none}
+#map .pt:focus-visible .hit{fill:#19f0ff55;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke}
+#map .pt:focus-visible .dot{stroke:#0b0420;stroke-width:2px;vector-effect:non-scaling-stroke}
+#map .pt.dim{opacity:.3;pointer-events:none}
+#map .pt text{fill:#fff;text-anchor:middle;font-family:Rubik,Arial,sans-serif;font-weight:700;paint-order:stroke;stroke:#0b0420;stroke-linejoin:round;pointer-events:none}
 #map .pt text.num{fill:#0b0420;stroke:none;font-weight:900}
 #map .route polyline{fill:none;stroke:#ffd166;stroke-linecap:round}
 #map .scale line{stroke:#cdb8ff}
@@ -113,5 +117,10 @@ html.bigtext .ag-leg{padding-inline-start:80px}
 
 @media print{
   .agenda,.pf-phase,.vax{background:#fff;color:#000;border-color:#999;box-shadow:none}
+  .agenda *,.pf-phase *,.vax *{color:#000!important;background:transparent!important;border-color:#999!important}
+  .ag-acts,.ag-map{display:none!important}
   .quick,.pager,.zoom,.mapctl,#dayStrip,#bigText{display:none!important}
 }
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.zoom[hidden],.pager[hidden]{display:none}

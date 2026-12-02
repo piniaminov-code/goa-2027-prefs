@@ -18,7 +18,7 @@ function render() {
   var big = el('p', 'ts-big');
   if (st.phase === 'plan' || st.phase === 'soon') {
     big.appendChild(el('b', '', st.daysToGo === 1 ? 'מחר' : 'עוד ' + st.daysToGo + ' ימים'));
-    big.appendChild(document.createTextNode(' להמראה מנתב״ג (12.4.2027)'));
+    big.appendChild(document.createTextNode((st.daysToGo === 1 ? ' ההמראה' : ' להמראה') + ' מנתב״ג (12.4.2027)'));
   } else if (st.phase === 'trip') {
     big.appendChild(el('b', '', 'יום ' + st.tripDay + ' מתוך ' + st.tripDays));
     big.appendChild(document.createTextNode(' · ' + (st.day ? st.day.t : '')));
@@ -35,7 +35,7 @@ function render() {
   steps.forEach(function (s) {
     var li = el('li', '', s[1]);
     if (s[0] === st.phase) { li.className = 'on'; li.setAttribute('aria-current', 'step'); reached = false; }
-    else if (reached) li.className = 'done';
+    else if (reached) { li.className = 'done'; li.textContent = '✓ ' + s[1]; }
     track.appendChild(li);
   });
   body.appendChild(track);
@@ -59,7 +59,7 @@ function render() {
     st.next.forEach(function (d) {
       var n = S.diffDays(st.today, d.date);
       item('⏳', d.t, 'pack.html#deadlines',
-        fmt(d.date) + (d.approx ? ' (בערך)' : '') + ' · ' + (n === 0 ? 'היום' : 'בעוד ' + n + ' ימים') + (d.cond ? ' · רק אם האפשרות תיבחר' : ''));
+        fmt(d.date) + (d.approx ? ' (בערך)' : '') + ' · ' + (n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים') + (d.cond ? ' · רק אם האפשרות תיבחר' : ''));
     });
     if (st.phase === 'plan') item('📝', 'למלא את השאלון האישי', '#personal-questionnaires', 'כל משפחה, וגם הילדים');
     item('✅', 'צ׳ק־ליסט לפני הטיסה', 'pack.html#preflight', 'לפי זמנים: חודשיים לפני, חודש לפני, שבוע לפני, יום הטיסה');

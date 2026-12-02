@@ -47,12 +47,12 @@
 </header>
 <main>
   <nav class="days" id="dayStrip" aria-label="בחירת יום"></nav>
-  <div class="pager">
+  <div class="pager" id="pager" hidden>
     <button type="button" id="prevDay">→ היום הקודם</button>
     <p id="dayPos" aria-live="polite"></p>
     <button type="button" id="nextDay">היום הבא ←</button>
   </div>
-  <div id="dayBox"></div>
+  <div id="dayBox"><p class="sub">טוען את סדר היום…</p></div>
   <noscript><p class="draft">כדי לראות את סדר היום צריך להפעיל JavaScript בדפדפן.</p></noscript>
 </main>
 <footer class="foot">

@@ -47,15 +47,15 @@
     <label class="daysel">יום: <select id="daySel"></select></label>
   </div>
   <div class="mapwrap">
-    <svg id="map" role="img" aria-labelledby="mapTitle" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><title id="mapTitle">מפה סכמטית של המקומות בטיול</title></svg>
-    <div class="zoom" role="group" aria-label="זום"><button type="button" id="zoomIn" aria-label="הגדלה">+</button><button type="button" id="zoomOut" aria-label="הקטנה">−</button></div>
+    <svg id="map" role="group" aria-labelledby="mapTitle" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><title id="mapTitle">מפה סכמטית של המקומות בטיול</title></svg>
+    <div class="zoom" role="group" aria-label="זום" hidden><button type="button" id="zoomIn" aria-label="הגדלה">+</button><button type="button" id="zoomOut" aria-label="הקטנה">−</button></div>
     <span class="north" aria-hidden="true">צפון ↑</span>
   </div>
   <p class="sub" id="mapCaption" aria-live="polite"></p>
-  <div id="info" class="info" aria-live="polite" tabindex="-1"></div>
+  <div id="info" class="info" tabindex="-1"></div>
   <section aria-labelledby="listH">
     <h2 class="sec" id="listH">כל המקומות ברשימה</h2>
-    <div id="placeList"></div>
+    <div id="placeList"><p class="sub">הרשימה נטענת…</p></div>
   </section>
   <noscript><p class="draft">כדי לראות את המפה צריך להפעיל JavaScript בדפדפן.</p></noscript>
 </main>

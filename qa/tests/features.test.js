@@ -172,6 +172,37 @@ const ctxOpts = vp => ({ viewport: vp, isMobile: vp.width < 500, hasTouch: vp.wi
       await ctx.close();
     }
 
+    // ---------- 8b. accessibility fixes from the UX review ----------
+    {
+      const { ctx, pg } = await open('map.html');
+      check('map: svg exposes its point buttons (not role=img)', (await pg.getAttribute('#map', 'role')) === 'group');
+      await pg.click('#areaBtns button:nth-child(4)'); await pg.waitForTimeout(150);
+      const bad = await pg.evaluate(() => { const vb = document.getElementById('map').getAttribute('viewBox').split(' ').map(Number); return [...document.querySelectorAll('#map .pt[tabindex="0"]')].filter(g => { const c = g.querySelector('.dot'); const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); return x < vb[0] || x > vb[0] + vb[2] || y < vb[1] || y > vb[1] + vb[3]; }).length; });
+      check('map: points outside the view are out of the Tab order', bad === 0, bad);
+      const hitPx = await pg.evaluate(() => Math.round(document.querySelector('#map .pt .hit').getBoundingClientRect().width));
+      check('map: point tap area >= 44px', hitPx >= 44, hitPx);
+      await pg.selectOption('#daySel', '15'); await pg.waitForTimeout(150);
+      const labels = await pg.$$eval('#map .pt[tabindex="0"]', l => l.map(g => g.getAttribute('aria-label')));
+      check('map day 15: Tab order and names follow the stop numbers', labels.length > 1 && labels.every((s, i) => s.startsWith((i + 1) + '. ')), labels);
+      const fpx = await pg.evaluate(() => Math.round([...document.querySelectorAll('#map .pt text:not(.num)')].find(t => t.textContent).getBoundingClientRect().height));
+      check('map: labels render at a readable size (>= 12px)', fpx >= 12, fpx);
+      await ctx.close();
+    }
+    {
+      const { ctx, pg } = await open('day.html?d=14');
+      await pg.focus('#nextDay'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
+      check('day: "next" keeps focus on the button', await pg.evaluate(() => document.activeElement.id === 'nextDay'));
+      await pg.emulateMedia({ media: 'print' });
+      const col = await pg.evaluate(() => [getComputedStyle(document.querySelector('.ag-name a, .ag-name span')).color, getComputedStyle(document.querySelector('.ag-note')).color]);
+      check('day print: agenda text is black', col.every(c => c === 'rgb(0, 0, 0)'), col);
+      await ctx.close();
+    }
+    {
+      const { ctx, pg } = await open('vote.html');
+      check('vote: one status region announces changes', (await pg.$$('.tally[aria-live], #voters[aria-live]')).length === 0 && !!(await pg.$('#voteStatus[role=status]')));
+      await ctx.close();
+    }
+
     // ---------- 9. tap targets on the new controls (390x844) ----------
     for (const [p, sel] of [['day.html', '#prevDay, #nextDay, .ag-btn, .ag-map, #dayStrip a'], ['trip.html?today=2027-04-19', '#quick a, #bigText, .ag-btn, .ag-map'], ['map.html', '#areaBtns button, #zoomIn, #zoomOut, #daySel, .pl button'], ['pack.html', '.pf-list label, #pfReset'], ['vote.html', 'label.opt, .btnrow button'], ['index.html', '#trip-status .ts-go, #trip-status .ts-tiles a']]) {
       const { ctx, pg } = await open(p);

@@ -55,7 +55,7 @@ if (st.phase === 'trip') {
 } else {
   // outside the trip: say so plainly, and let people preview any day
   line.textContent = st.phase === 'after' ? 'הטיול הסתיים ב־28.4.2027. אפשר עדיין לעיין בימים.'
-    : 'הטיול עוד לא התחיל: עוד ' + st.daysToGo + ' ימים להמראה. בזמן הטיול הדף הזה יפתח ישר על היום הנוכחי. בינתיים אפשר לראות איך זה ייראה:';
+    : 'הטיול עוד לא התחיל: ' + (st.daysToGo === 1 ? 'ההמראה מחר.' : 'עוד ' + st.daysToGo + ' ימים להמראה.') + ' בזמן הטיול הדף הזה יפתח ישר על היום הנוכחי. בינתיים אפשר לראות איך זה ייראה:';
   var lab = el('label', 'daysel', 'תצוגה מקדימה של יום: '), sel = el('select'); sel.id = 'previewDay';
   G.DAYS.forEach(function (x) { var o = el('option', '', x.d + '.4 · ' + x.t); o.value = x.d; sel.appendChild(o); });
   lab.appendChild(sel); prev.appendChild(lab);
