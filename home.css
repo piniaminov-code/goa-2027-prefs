@@ -1,0 +1,25 @@
+/* Goa 2027 home page: status card (#trip-status) and the feature tiles. Uses index.html's palette. */
+#trip-status{scroll-margin-top:64px}
+#trip-status .ts-big{margin:6px 0 10px;font-size:18px;line-height:1.4;color:#f4ecff}
+#trip-status .ts-big b{font-size:26px;font-weight:900;color:var(--lime)}
+.ts-track{display:flex;gap:4px;list-style:none;margin:0 0 14px;padding:0;counter-reset:ts}
+.ts-track li{flex:1 1 0;min-width:0;text-align:center;font-size:12.5px;font-weight:700;color:#cdb8ff;padding:7px 2px 6px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff08;line-height:1.25}
+.ts-track li.done{color:#d9ffa8;border-color:#b6ff3b55}
+.ts-track li.on{color:#14062c;background:var(--lime);border-color:var(--lime)}
+.ts-h{margin:4px 0 6px;font-size:16px;color:#ffd166}
+.ts-next{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ts-go{display:flex;align-items:center;gap:10px;min-height:52px;padding:9px 12px;border-radius:14px;border:1px solid #19f0ff55;background:#19f0ff10;color:#fff;text-decoration:none}
+.ts-go:focus-visible,.ts-tiles a:focus-visible,.ts-open summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.ts-i{font-size:24px;line-height:1;flex:0 0 auto}
+.ts-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ts-t b{font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
+.ts-t small{font-size:13px;color:#cdb8ff;line-height:1.35}
+.ts-open{margin:12px 0 0;border-radius:12px;border:1px dashed #ffd16677;background:#ffd1660d}
+.ts-open summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:6px 12px;font-weight:700;font-size:15px;color:#ffe3a1}
+.ts-open ul{margin:0 0 10px;padding:0 30px 0 12px;font-size:14.5px;color:#eee6ff}
+.ts-open li{margin:4px 0}
+.ts-preview{margin:10px 0 0;font-size:13px;color:#ffd166}
+.ts-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0 0}
+.ts-tiles a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 6px;border-radius:14px;border:1px solid #ffffff33;background:#ffffff0d;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;text-align:center;line-height:1.25}
+.ts-tiles a span{font-size:22px}
+.ts-tiles a small{font-weight:500;font-size:12px;color:#cdb8ff}

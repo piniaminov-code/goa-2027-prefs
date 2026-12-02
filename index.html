@@ -7,6 +7,8 @@
 <script src="goa-audio-2.js?v=2" defer></script>
 <script src="chat.js?v=5" defer></script>
 <script src="trip-data.js?v=1" defer></script>
+<script src="trip-status.js?v=1" defer></script>
+<script src="home-status.js?v=1" defer></script>
 <script src="music.js?v=13" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,6 +20,7 @@
 <meta name="apple-mobile-web-app-title" content="גואה 2027">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="pwa.css?v=1">
+<link rel="stylesheet" href="home.css?v=1">
 <script src="pwa.js?v=1" defer></script>
 <title>פיני טורס טסים להודו | גואה 2027</title>
 <meta name="description" content="הטיול הגדול לגואה. ממלאים העדפות בדקה וחצי, פיני טורס דואג לשאר.">
@@ -115,7 +118,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[role=button]:focus-v
 .secnav a.hot{border-color:var(--lime);color:var(--lime);font-weight:700}
 .secnav a[aria-current=true]{background:linear-gradient(90deg,#ff2bd655,#7a2cff55);border-color:var(--pink)}
 @media (min-width:700px){.secnav{justify-content:center}}
-#personal-questionnaires,#recs,#info,#faq,#lodging-filtered,.pq-body,#kout,#out{scroll-margin-top:64px}
+#personal-questionnaires,#trip-status,#recs,#info,#faq,#lodging-filtered,.pq-body,#kout,#out{scroll-margin-top:64px}
 .routecard{display:flex;gap:12px;align-items:center;margin:14px 0 6px;padding:14px;border-radius:16px;border:1px dashed var(--lime);background:#b6ff3b10;color:#fff;text-decoration:none}
 .routecard b{display:block;font-size:17px;color:var(--lime)}
 .routecard span{font-size:14px;color:#e3d9fa;line-height:1.5}
@@ -193,9 +196,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <a class="btn" href="kids.html" id="kidsworld-link" style="margin-top:10px">🌈 עולם הילדים בהודו 🌈</a>
 </header>
 <nav class="secnav" id="secnav" aria-label="ניווט באתר">
+  <a href="#trip-status">📍 איפה אנחנו</a>
   <a href="#personal-questionnaires">📝 שאלונים</a>
   <a href="#recs">🗺️ המלצות</a>
   <a href="route.html" class="hot">🧭 המסלול היומי</a>
+  <a href="day.html">📅 סדר יום</a>
+  <a href="map.html">📌 מפה</a>
+  <a href="trip.html">📱 מצב טיול</a>
+  <a href="vote.html">🗳️ הצבעה</a>
   <a href="pack.html">🎒 ציוד ותאריכים</a>
   <a href="#lodging-filtered">🛏️ לינה</a>
   <a href="#info">ℹ️ מידע</a>
@@ -204,6 +212,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </nav>
 
 <main id="form">
+<section class="card" id="trip-status" aria-labelledby="ts-title">
+<h2 id="ts-title">📍 איפה אנחנו עומדים</h2>
+<div class="ts-body" aria-live="polite"><p class="hint">הסטטוס והצעד הבא מופיעים כאן כש־JavaScript פועל. בינתיים: <a href="route.html">המסלול היומי</a> · <a href="pack.html">ציוד ותאריכים</a></p></div>
+<nav class="ts-tiles" aria-label="כלי הטיול">
+<a href="day.html"><span aria-hidden="true">📅</span>סדר יום<small>יום אחד בכל פעם</small></a>
+<a href="map.html"><span aria-hidden="true">📌</span>מפה<small>כל המקומות</small></a>
+<a href="pack.html#preflight"><span aria-hidden="true">✅</span>לפני הטיסה<small>צ׳ק־ליסט וחיסונים</small></a>
+<a href="vote.html"><span aria-hidden="true">🗳️</span>הצבעה<small>הדגמה מקומית</small></a>
+<a href="trip.html"><span aria-hidden="true">📱</span>מצב טיול<small>מה עושים היום</small></a>
+</nav>
+</section>
 <section class="card" style="text-align:center">
 <h2>📸 גלריית פיני טורס - מטיולי עבר</h2>
 <p class="hint">כל התמונות של החבורה מטיולי העבר, בסטייל גואה מלא</p>

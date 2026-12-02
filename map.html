@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="גואה 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="pwa.css?v=1">
+<script src="pwa.js?v=1" defer></script>
+<title>מפה | פיני טורס גואה 2027</title>
+<meta name="description" content="מפה סכמטית של כל המקומות בטיול לגואה 2027, לפי אזור ולפי יום, עם קישור לניווט בגוגל מפות.">
+<meta property="og:title" content="המפה · פיני טורס גואה 2027 📌">
+<meta property="og:description" content="כל המקומות בטיול לפי אזור ויום.">
+<meta name="theme-color" content="#0b0420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plan.css?v=1">
+<link rel="stylesheet" href="features.css?v=1">
+<script src="trip-data.js?v=1" defer></script>
+<script src="trip-status.js?v=1" defer></script>
+<script src="plan.js?v=1" defer></script>
+<script src="map.js?v=1" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <a class="back" href="index.html"><span aria-hidden="true">🏠</span> חזרה לאתר</a>
+    <a class="back" href="day.html"><span aria-hidden="true">📅</span> סדר יום</a>
+  </div>
+  <h1><span class="g">המפה</span><br>כל המקומות בטיול</h1>
+  <p class="lead">לוחצים על נקודה כדי לראות מה זה, באילו ימים מגיעים אליה, ולפתוח ניווט.</p>
+  <details class="draft"><summary><b>מפה סכמטית, לא מפת ניווט.</b> <span class="more">מה רואים כאן</span></summary><p>כל נקודה ממוקמת לפי הקואורדינטות שבקישורי גוגל מפות באתר. אין כאן כבישים או קו חוף, והמרחק בין נקודות הוא קו אווירי. לניווט אמיתי פותחים את הקישור לגוגל מפות. מקומות בלי קואורדינטות באתר (למשל בסיסים שהמלון שלהם טרם נבחר) מופיעים ברשימה שמתחת למפה.</p></details>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="btnrow"><span data-app-ctl></span></div>
+</header>
+<main>
+  <div class="mapctl">
+    <div class="btnrow" role="group" aria-label="אזור" id="areaBtns"></div>
+    <label class="daysel">יום: <select id="daySel"></select></label>
+  </div>
+  <div class="mapwrap">
+    <svg id="map" role="img" aria-labelledby="mapTitle" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><title id="mapTitle">מפה סכמטית של המקומות בטיול</title></svg>
+    <div class="zoom" role="group" aria-label="זום"><button type="button" id="zoomIn" aria-label="הגדלה">+</button><button type="button" id="zoomOut" aria-label="הקטנה">−</button></div>
+    <span class="north" aria-hidden="true">צפון ↑</span>
+  </div>
+  <p class="sub" id="mapCaption" aria-live="polite"></p>
+  <div id="info" class="info" aria-live="polite" tabindex="-1"></div>
+  <section aria-labelledby="listH">
+    <h2 class="sec" id="listH">כל המקומות ברשימה</h2>
+    <div id="placeList"></div>
+  </section>
+  <noscript><p class="draft">כדי לראות את המפה צריך להפעיל JavaScript בדפדפן.</p></noscript>
+</main>
+<footer class="foot">
+  <p>הקואורדינטות והקישורים: מכרטיסי ההמלצות באתר. צבע הנקודה = שלב הטיול שבו מגיעים אליה.</p>
+</footer>
+</div>
+</body>
+</html>

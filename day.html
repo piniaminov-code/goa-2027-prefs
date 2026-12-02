@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="גואה 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="pwa.css?v=1">
+<script src="pwa.js?v=1" defer></script>
+<title>סדר יום | פיני טורס גואה 2027</title>
+<meta name="description" content="סדר היום בגואה 2027, יום אחד בכל פעם: עצירות לפי הסדר, זמני נסיעה ידועים, מה לקחת ומה עושים ביום גשם.">
+<meta property="og:title" content="סדר יום · פיני טורס גואה 2027 📅">
+<meta property="og:description" content="יום אחרי יום, 12-28.4: מה עושים ובאיזה סדר. טיוטה לדיון.">
+<meta name="theme-color" content="#0b0420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plan.css?v=1">
+<link rel="stylesheet" href="features.css?v=1">
+<script src="trip-data.js?v=1" defer></script>
+<script src="trip-status.js?v=1" defer></script>
+<script src="plan.js?v=1" defer></script>
+<script src="day-view.js?v=1" defer></script>
+<script src="day.js?v=1" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <a class="back" href="index.html"><span aria-hidden="true">🏠</span> חזרה לאתר</a>
+    <a class="back" href="trip.html"><span aria-hidden="true">📱</span> מצב טיול</a>
+  </div>
+  <h1><span class="g">סדר יום</span><br>יום אחד בכל פעם</h1>
+  <p class="lead">מה עושים, באיזה סדר, כמה זמן בדרך ומה לקחת. בוחרים יום, או עוברים ביניהם עם החיצים.</p>
+  <details class="draft"><summary><b>טיוטה לדיון, לא תוכנית סגורה.</b> <span class="more">על מה זה מבוסס</span></summary><p>אותו מידע כמו ב<a href="route.html">מסלול היומי</a>: הטיסות, 4 שלבי הלינה, ליל הסדר וההמלצות שבאתר. זמני נסיעה מופיעים רק כשנבדקו (✅), השאר מסומנים ❓. שעות פתיחה ומחירים לא נבדקו.</p></details>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="btnrow">
+    <button type="button" id="printBtn">🖨️ הדפסה / PDF</button>
+    <span data-app-ctl></span>
+  </div>
+</header>
+<main>
+  <nav class="days" id="dayStrip" aria-label="בחירת יום"></nav>
+  <div class="pager">
+    <button type="button" id="prevDay">→ היום הקודם</button>
+    <p id="dayPos" aria-live="polite"></p>
+    <button type="button" id="nextDay">היום הבא ←</button>
+  </div>
+  <div id="dayBox"></div>
+  <noscript><p class="draft">כדי לראות את סדר היום צריך להפעיל JavaScript בדפדפן.</p></noscript>
+</main>
+<footer class="foot">
+  <p>⚠️ בטיחות בים, כמו בכרטיס ההמלצות: נכנסים למים רק לפי דגלי המציל. שותים רק מים מבוקבקים.</p>
+  <p class="no-print"><a href="route.html">לכל הימים בכרטיסים, טבלת זמני הנסיעה ותוכנית הגשם ←</a></p>
+</footer>
+</div>
+</body>
+</html>

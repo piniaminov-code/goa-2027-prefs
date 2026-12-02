@@ -22,9 +22,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="plan.css?v=1">
+<link rel="stylesheet" href="features.css?v=1">
 <script src="trip-data.js?v=1" defer></script>
 <script src="plan.js?v=1" defer></script>
 <script src="pack.js?v=1" defer></script>
+<script src="trip-status.js?v=1" defer></script>
+<script src="preflight.js?v=1" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -52,6 +55,19 @@
     <p class="sub" id="dlsub">לפי מה שכתוב באתר. "אם ייבחר" = תאריך ביטול חינם של אפשרות לינה שעוד לא הוזמנה.</p>
     <ol class="dl" id="deadlines"></ol>
     <p class="sub" id="icsNote">"הוספה ליומן" מורידה קובץ יומן (‎.ics) עם הטיסות, זמני ההגעה לשדה, ליל הסדר ותאריכי הוויזה ומרפאת המטיילים. השעות לפי לוח הטיסות באתר, כל אחת בשעון המקומי של השדה. תאריכי ביטול של מלונות שלא הוזמנו לא נכללים.</p>
+  </section>
+  <section aria-labelledby="pfh" id="preflight">
+    <h2 class="sec" id="pfh">✅ צ׳ק־ליסט לפני הטיסה, לפי זמנים</h2>
+    <p class="sub">מה לסדר ומתי. השלב הנוכחי מסומן "עכשיו". הסימונים נשמרים רק בדפדפן הזה.</p>
+    <div class="prog" aria-live="polite"><p id="pfCount"></p></div>
+    <p class="sub" id="pfStoreNote" hidden>הדפדפן הזה לא שומר סימונים (למשל במצב גלישה פרטית). אפשר לסמן, אבל זה יימחק ביציאה.</p>
+    <div id="preflightBody"></div>
+    <div class="btnrow"><button type="button" id="pfReset">↺ איפוס הצ׳ק־ליסט</button></div>
+    <section class="vax" aria-labelledby="vaxh">
+      <h3 id="vaxh">💉 חיסונים: רשימה לשיחה במרפאת המטיילים</h3>
+      <p class="warn"><b>מידע כללי בלבד, לא ייעוץ רפואי.</b> מה מתאים לכל אחד, כולל הילדים, מחליטים במרפאת מטיילים. ברשימה הזו אין מה לסמן, והאתר לא שומר שום מידע רפואי. לא לכתוב כאן או בשאלונים פרטים רפואיים.</p>
+      <div id="vaxBody"></div>
+    </section>
   </section>
   <section aria-labelledby="ckh">
     <h2 class="sec" id="ckh">🎒 רשימת ציוד וסידורים</h2>

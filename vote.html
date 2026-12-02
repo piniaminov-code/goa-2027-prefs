@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="גואה 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="pwa.css?v=1">
+<script src="pwa.js?v=1" defer></script>
+<title>הצבעה משפחתית | פיני טורס גואה 2027</title>
+<meta name="description" content="הדגמה בלבד של הצבעה משפחתית על ההחלטות הפתוחות במסלול גואה 2027. הבחירות נשמרות רק בדפדפן הזה ולא נשלחות לשום מקום.">
+<meta property="og:title" content="הצבעה משפחתית (הדגמה) · פיני טורס גואה 2027 🗳️">
+<meta property="og:description" content="הדגמה מקומית: דולפינים, שוק הלילה, שקיעה באגונדה והימים הפתוחים.">
+<meta name="theme-color" content="#0b0420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plan.css?v=1">
+<style>
+.vote-q{margin:0 0 18px;padding:14px;border:1px solid #ffffff26;border-radius:16px;background:#ffffff08;min-width:0}
+.vote-fs{border:0;margin:0;padding:0;min-width:0}
+.vote-fs legend{padding:0;margin:0 0 8px;font-weight:700;font-size:17px;color:var(--sand);line-height:1.4;overflow-wrap:anywhere}
+.vote-fs[disabled] .opt{opacity:.55;cursor:not-allowed}
+.vote-src{margin:0 0 10px;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.vote-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:14px}
+.vote-links a{display:inline-flex;align-items:center;min-height:44px}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;margin:0 0 8px;border:1px solid #ffffff33;border-radius:12px;background:#ffffff0a;cursor:pointer;color:#f4ecff;overflow-wrap:anywhere}
+.opt input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--lime)}
+.opt span{flex:1 1 auto;min-width:0}
+.opt:has(input:checked){border-color:var(--lime);background:#b6ff3b1a}
+.opt:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
+.fam{display:flex;flex-wrap:wrap;gap:8px}
+.fam .opt{flex:1 1 150px;margin:0}
+.tally{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed #ffffff33;font-size:14px}
+.tally h3{margin:0 0 6px;font-size:14px;color:var(--cyan)}
+.trow{margin:0 0 8px}
+.trow p{margin:0 0 3px;color:#e3d9fa;overflow-wrap:anywhere}
+.tbar{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .3s}
+.tcount{margin:0 0 8px;color:var(--soft)}
+.draft.demo{border-color:var(--pink);background:#ff2bd614;color:#ffe0f7;margin:0 0 10px}
+.draft.demo b{color:var(--pink)}
+.vote-msg{color:var(--sand);font-size:14px;margin:6px 0 0}
+</style>
+<script src="trip-data.js?v=1" defer></script>
+<script src="plan.js?v=1" defer></script>
+<script src="vote.js?v=1" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <a class="back" href="index.html"><span aria-hidden="true">🏠</span> חזרה לאתר</a>
+    <a class="back" href="route.html"><span aria-hidden="true">🧭</span> המסלול היומי</a>
+  </div>
+  <h1><span class="g">הצבעה משפחתית</span><br>הדגמה בלבד</h1>
+  <div class="draft demo" role="note"><b>⚠️ הדגמה בלבד, לא הצבעה אמיתית.</b> הבחירות כאן נשמרות רק בדפדפן הזה, בטלפון הזה. הן לא נשלחות לשום מקום, אף אחד אחר לא רואה אותן, והן לא ההצבעה של המשפחות. הצבעה משותפת אמיתית דורשת שרת והחלטה של המארגן, והיא לא נבנתה.</div>
+  <p class="lead">ככה יכולה להיראות הצבעה על ההחלטות שעוד פתוחות במסלול. המשפחות כאן הן דוגמאות בלבד.</p>
+  <p class="print-only">הודפס מתוך אתר פיני טורס · <span id="printDate"></span></p>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="btnrow">
+    <span data-app-ctl></span>
+    <button type="button" id="copyVote">📋 העתקת הסיכום</button>
+    <button type="button" id="resetVote">↺ איפוס ההדגמה</button>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="famh">
+    <h2 class="sec" id="famh">👪 מי מצביע/ה</h2>
+    <p class="sub">בוחרים משפחה לדוגמה, ואז עונים על השאלות בשמה.</p>
+    <div id="famBox"></div>
+    <p class="sub" id="storeNote" hidden>הדפדפן הזה לא שומר נתונים (למשל במצב גלישה פרטית). אפשר לנסות את ההדגמה, אבל הבחירות יימחקו ביציאה.</p>
+  </section>
+  <section aria-labelledby="qh">
+    <h2 class="sec" id="qh">🗳️ ההחלטות הפתוחות</h2>
+    <p class="sub" id="voters" aria-live="polite"></p>
+    <div id="questions"></div>
+  </section>
+  <noscript><p class="draft">כדי לראות את ההדגמה צריך להפעיל JavaScript בדפדפן.</p></noscript>
+</main>
+<footer class="foot">
+  <h3>על מה זה מבוסס</h3>
+  <p>השאלות לקוחות מההערות שכבר מופיעות במסלול היומי באתר (15.4, 17.4, 19.4, 23.4 ו־25-26.4). זו הדגמה מקומית בלבד: אין שרת, אין שליחה ואין שמירה מחוץ לדפדפן הזה.</p>
+  <p class="no-print"><a href="route.html">למסלול היומי המלא ←</a></p>
+</footer>
+</div>
+</body>
+</html>

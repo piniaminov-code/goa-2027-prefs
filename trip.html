@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="גואה 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="pwa.css?v=1">
+<script src="pwa.js?v=1" defer></script>
+<title>מצב טיול | פיני טורס גואה 2027</title>
+<meta name="description" content="מצב טיול לגואה 2027: מה עושים היום ומחר, ניווט, מה לקחת ומה עושים ביום גשם. עובד גם בלי אינטרנט.">
+<meta property="og:title" content="מצב טיול · פיני טורס גואה 2027 📱">
+<meta property="og:description" content="היום ומחר בטיול, ביד אחת.">
+<meta name="theme-color" content="#0b0420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plan.css?v=1">
+<link rel="stylesheet" href="features.css?v=1">
+<script src="trip-data.js?v=1" defer></script>
+<script src="trip-status.js?v=1" defer></script>
+<script src="plan.js?v=1" defer></script>
+<script src="day-view.js?v=1" defer></script>
+<script src="trip.js?v=1" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <a class="back" href="index.html"><span aria-hidden="true">🏠</span> חזרה לאתר</a>
+    <button type="button" class="back" id="bigText" aria-pressed="false"><span aria-hidden="true">🔠</span> טקסט גדול</button>
+  </div>
+  <h1><span class="g">מצב טיול</span></h1>
+  <p class="lead" id="tripLine" aria-live="polite">מה עושים היום, מה מחר, וכל מה שצריך ביד אחת.</p>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="btnrow"><span data-app-ctl></span></div>
+  <div id="previewBox"></div>
+</header>
+<main>
+  <nav class="quick" aria-label="פעולות מהירות" id="quick"></nav>
+  <section aria-labelledby="todayH">
+    <h2 class="sec" id="todayH">היום</h2>
+    <div id="todayBox"></div>
+  </section>
+  <section aria-labelledby="tomH" id="tomSec">
+    <h2 class="sec" id="tomH">מחר</h2>
+    <div id="tomBox"></div>
+  </section>
+  <section aria-labelledby="safeH">
+    <h2 class="sec" id="safeH">תמיד בראש</h2>
+    <ul class="safe">
+      <li>🌊 נכנסים למים רק לפי דגלי המציל. בקנדולים דווח על זרמי ריפ, ובפאלולם אזורי איסור הרחצה משתנים מיום ליום.</li>
+      <li>💧 שותים רק מים מבוקבקים.</li>
+      <li>☀️ השמש חזקה מאוד באפריל: כובעים, קרם הגנה והרבה מים. פעילויות בבוקר ובשקיעה, צהריים בצל או בבריכה.</li>
+      <li>🚕 הסעה מהשדה: לוודא שהיא מדבולים (GOI), לא ממופה (GOX).</li>
+    </ul>
+  </section>
+  <noscript><p class="draft">מצב טיול צריך JavaScript בדפדפן. אפשר לפתוח את <a href="route.html">המסלול היומי</a>.</p></noscript>
+</main>
+<footer class="foot">
+  <p>כל המידע כאן נלקח מהאתר. אין כאן מעקב מיקום, ושום דבר לא נשלח מהטלפון.</p>
+</footer>
+</div>
+</body>
+</html>
