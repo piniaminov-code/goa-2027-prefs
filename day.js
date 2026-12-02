@@ -38,6 +38,7 @@ function show(d, focus) {
     if (focus === 'heading') { var h = box.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     else if (document.activeElement && document.activeElement.disabled) (prevB.disabled ? nextB : prevB).focus();
   }
+  U.markExt(box);
   cur = d;
 }
 var cur = pick();

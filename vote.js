@@ -118,7 +118,7 @@ ready(function () {
   QUESTIONS.forEach(function (q, qi) {
     var card = el('article', 'vote-q');
     var fs = el('fieldset', 'vote-fs');
-    fs.appendChild(el('legend', null, (qi + 1) + '. ' + q.t));
+    var lg = el('legend'); lg.appendChild(el('h3', 'vote-h', (qi + 1) + '. ' + q.t)); fs.appendChild(lg);
     fs.appendChild(el('p', 'vote-src', q.src));
     var links = el('p', 'vote-links');
     q.days.forEach(function (d) { links.appendChild(link('route.html#d' + d, 'לפרטי היום במסלול (' + d + '.4) ←')); });

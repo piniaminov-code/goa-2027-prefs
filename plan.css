@@ -180,6 +180,7 @@ ol.dl .tx small{display:block;color:var(--soft);font-size:12px}
  .wrap{max-width:none;padding:0}
  .days,.tabs,.btnrow,.back,.status,.mapday,.dayfoot,.legend,.stages,.no-print{display:none!important}
  .print-only{display:block}
+ .lead,p.sub,.prog p,h2.sec,.foot,.foot p{color:#000!important}
  .panel[hidden]{display:block!important}
  h1 .g{color:#000;background:none;-webkit-text-fill-color:#000}
  .draft{border:1px solid #999;background:none;color:#000}
@@ -227,3 +228,5 @@ ol.dl .tx small{display:block;color:var(--soft);font-size:12px}
  .ck input{accent-color:#000}
  .ck input:checked+label{color:#000}
 }
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

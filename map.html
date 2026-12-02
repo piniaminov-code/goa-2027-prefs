@@ -21,11 +21,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="plan.css?v=1">
+<link rel="stylesheet" href="plan.css?v=2">
 <link rel="stylesheet" href="features.css?v=1">
 <script src="trip-data.js?v=1" defer></script>
 <script src="trip-status.js?v=1" defer></script>
-<script src="plan.js?v=1" defer></script>
+<script src="plan.js?v=2" defer></script>
 <script src="map.js?v=1" defer></script>
 </head>
 <body>
@@ -52,6 +52,8 @@
     <span class="north" aria-hidden="true">צפון ↑</span>
   </div>
   <p class="sub" id="mapCaption" aria-live="polite"></p>
+  <p class="sub" id="labelHint"></p>
+  <ol class="mapkey" id="mapKey" aria-label="העצירות של היום לפי הסדר" hidden></ol>
   <div id="info" class="info" tabindex="-1"></div>
   <section aria-labelledby="listH">
     <h2 class="sec" id="listH">כל המקומות ברשימה</h2>

@@ -203,8 +203,45 @@ const ctxOpts = vp => ({ viewport: vp, isMobile: vp.width < 500, hasTouch: vp.wi
       await ctx.close();
     }
 
+    // ---------- 8c. round 2: no vote link at home, new-tab hints, vote headings, map labels ----------
+    check('home: index.html has no link to the vote demo (owner decision)', !/href="vote\.html/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
+    for (const p of ['day.html?d=19', 'trip.html?today=2027-04-19', 'map.html?d=19&p=agonda', 'pack.html', 'route.html']) {
+      const { ctx, pg } = await open(p);
+      const miss = await pg.$$eval('a[target=_blank]', l => l.filter(a => { const lab = a.getAttribute('aria-label'); return !(lab ? lab.includes('נפתח בחלון חדש') : (a.querySelector('.sr-only') || { textContent: '' }).textContent.includes('נפתח בחלון חדש')); }).map(a => a.href.slice(0, 50)));
+      const n = await pg.$$eval('a[target=_blank]', l => l.length);
+      check(`${p}: every outside link says it opens a new tab (${n} links)`, n > 0 && miss.length === 0, miss.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { ctx, pg } = await open('vote.html');
+      const hs = await pg.$$eval('fieldset legend h3.vote-h', l => l.map(h => h.textContent));
+      check('vote: each question title is a heading inside its legend', hs.length === 4 && hs.every((h, i) => h.startsWith((i + 1) + '. ')), hs);
+      await ctx.close();
+    }
+    for (const vp of [VIEWPORTS[0], VIEWPORTS[1]]) {
+      const { ctx, pg } = await open('map.html', vp);
+      for (const [name, act] of [['all', null], ['north', 2], ['palolem', 3], ['south', 4], ['inland', 5], ['15.4', '15'], ['19.4', '19'], ['20.4', '20'], ['24.4', '24']]) {
+        if (typeof act === 'number') await pg.click(`#areaBtns button:nth-child(${act})`); else if (act) await pg.selectOption('#daySel', act);
+        await pg.waitForTimeout(120);
+        const r = await pg.evaluate(() => {
+          const vb = document.getElementById('map').getAttribute('viewBox').split(' ').map(Number);
+          const T = [...document.querySelectorAll('#map .pt text:not(.num)')].filter(t => t.textContent).map(t => t.getBBox());
+          const D = [...document.querySelectorAll('#map .pt:not(.dim) .dot')].map(c => { const r = +c.getAttribute('r'), x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); return { x: x - r, y: y - r, width: 2 * r, height: 2 * r }; });
+          const ov = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+          let ll = 0, ld = 0, out = 0;
+          T.forEach((a, i) => { T.forEach((b, j) => { if (j > i && ov(a, b)) ll++; }); D.forEach(d => { if (ov(a, d)) ld++; }); if (a.x < vb[0] || a.y < vb[1] || a.x + a.width > vb[0] + vb[2] || a.y + a.height > vb[1] + vb[3]) out++; });
+          const key = [...document.querySelectorAll('#mapKey li')].map(li => li.textContent);
+          return { labels: T.length, ll, ld, out, key, stops: document.getElementById('daySel').value !== '0' ? GOA_MAP.dayStops(+document.getElementById('daySel').value).map(k => GOA_TRIP.P[k].n) : [] };
+        });
+        check(`map ${vp.width} ${name}: labels never overlap each other or other points, and stay inside the map`, r.ll === 0 && r.ld === 0 && r.out === 0, { labels: r.labels, ll: r.ll, ld: r.ld, out: r.out });
+        if (r.stops.length) check(`map ${vp.width} ${name}: numbered key lists every stop in order`, r.key.join('|') === r.stops.join('|'), r.key);
+        if (typeof act === 'number' && act > 1) check(`map ${vp.width} ${name}: area view shows some names`, r.labels >= 3, r.labels);
+      }
+      await ctx.close();
+    }
+
     // ---------- 9. tap targets on the new controls (390x844) ----------
-    for (const [p, sel] of [['day.html', '#prevDay, #nextDay, .ag-btn, .ag-map, #dayStrip a'], ['trip.html?today=2027-04-19', '#quick a, #bigText, .ag-btn, .ag-map'], ['map.html', '#areaBtns button, #zoomIn, #zoomOut, #daySel, .pl button'], ['pack.html', '.pf-list label, #pfReset'], ['vote.html', 'label.opt, .btnrow button'], ['index.html', '#trip-status .ts-go, #trip-status .ts-tiles a']]) {
+    for (const [p, sel] of [['day.html', '#prevDay, #nextDay, .ag-btn, .ag-map, #dayStrip a'], ['trip.html?today=2027-04-19', '#quick a, #bigText, .ag-btn, .ag-map'], ['map.html', '#areaBtns button, #zoomIn, #zoomOut, #daySel, .pl button'], ['map.html?d=19', '.mapkey button'], ['pack.html', '.pf-list label, #pfReset'], ['vote.html', 'label.opt, .btnrow button'], ['index.html', '#trip-status .ts-go, #trip-status .ts-tiles a']]) {
       const { ctx, pg } = await open(p);
       const small = await pg.$$eval(sel, l => l.filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 20), Math.round(r.width), Math.round(r.height)]; }).filter(x => x[1] < 44 || x[2] < 44));
       check(`${p}: tap targets >= 44x44`, small.length === 0, small.slice(0, 5));

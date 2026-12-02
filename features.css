@@ -119,8 +119,18 @@ html.bigtext .tom .tom-t{font-size:20px}
   .agenda,.pf-phase,.vax{background:#fff;color:#000;border-color:#999;box-shadow:none}
   .agenda *,.pf-phase *,.vax *{color:#000!important;background:transparent!important;border-color:#999!important}
   .ag-acts,.ag-map{display:none!important}
+  .tom,.tom *,.safe li,.info,.info *,.mapkey button{color:#000!important;background:transparent!important;border-color:#999!important}
+  .tom,.agenda,.pf-phase{break-inside:avoid-page}
   .quick,.pager,.zoom,.mapctl,#dayStrip,#bigText{display:none!important}
 }
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .zoom[hidden],.pager[hidden]{display:none}
+
+/* outside links show that they open a new tab (screen readers get the words from plan.js) */
+.agenda .ag-name a[target=_blank]::after,.ag-btn[target=_blank]::after,.quick a[target=_blank]::after,.info a[target=_blank]::after,.vax a[target=_blank]::after,.pl.nol a::after{content:" ↗";content:" ↗" / "";font-weight:400;font-size:.85em;opacity:.85}
+.pl.nol a::after{content:none}
+.mapkey{margin:4px 0 0;padding:0 26px 0 0;display:grid;gap:4px}
+.mapkey li::marker{color:var(--sand);font-weight:900}
+.mapkey button{font:inherit;font-size:14.5px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid #ffd16655;background:#ffd1660d;color:#fff;cursor:pointer;text-align:start}
+.mapkey[hidden]{display:none}

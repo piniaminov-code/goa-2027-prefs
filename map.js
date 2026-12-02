@@ -6,6 +6,7 @@
 var G = window.GOA_TRIP, U = window.GOA_PLAN, S = window.GOA_STATUS;
 if (!G || !U) return;
 var el = U.el, link = U.link, P = G.P, NS = 'http://www.w3.org/2000/svg';
+var mapKey = document.getElementById('mapKey'), hint = document.getElementById('labelHint');
 var svg = document.getElementById('map'), info = document.getElementById('info'), cap = document.getElementById('mapCaption');
 function s(tag, attrs) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
 function keep(href) { var m = /[?&]today=[\d-]+/.exec(location.search); if (!m) return href; var h = href.split('#'); return h[0] + (h[0].indexOf('?') < 0 ? '?' : '&') + m[0].slice(1) + (h[1] ? '#' + h[1] : ''); }
@@ -29,8 +30,11 @@ function xy(k) { var ll = P[k].ll; return [(ll[1] - minLng) * kx * 1000, (maxLat
 function fit(list, pad) {
   var xs = list.map(function (k) { return xy(k)[0]; }), ys = list.map(function (k) { return xy(k)[1]; });
   var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-  var w = Math.max(x1 - x0, 12), h = Math.max(y1 - y0, 12), p = Math.max(w, h) * (pad || 0.25);
-  return [x0 - p - (Math.max(w, h) - w) / 2, y0 - p - (Math.max(w, h) - h) / 2, Math.max(w, h) + 2 * p, Math.max(w, h) + 2 * p];
+  var w = Math.max(x1 - x0, 12), h = Math.max(y1 - y0, 12), side = Math.max(w, h) * (1 + 2 * (pad || 0.08));
+  // keep a margin of about 56 screen pixels on every side, so labels next to the edge still fit
+  var W = svg.clientWidth || 340, m = Math.min(56, W / 5);
+  side = side * W / (W - 2 * m);
+  return [(x0 + x1) / 2 - side / 2, (y0 + y1) / 2 - side / 2, side, side];
 }
 
 var AREAS = [
@@ -62,16 +66,23 @@ function paint() {
   svg.setAttribute('viewBox', view.join(' '));
   // sizes in screen pixels, whatever the zoom: px = map units per CSS pixel ("meet" keeps the larger ratio)
   var w = view[2], px = Math.max(view[2] / (svg.clientWidth || 340), view[3] / (svg.clientHeight || 340));
-  var r = 6 * px, fs = 13 * px, labels = px < 0.75 || dayNow;
-  var order = dayNow ? dayStops(dayNow) : [];
+  var r = 6 * px, fs = 13 * px, labels = px < 0.75 || dayNow || keys.filter(function (k) { var p = pts[k].p; return p[0] >= view[0] && p[0] <= view[0] + view[2] && p[1] >= view[1] && p[1] <= view[1] + view[3]; }).length <= 14;
+  var order = dayNow ? dayStops(dayNow) : [], hidden = 0;
   // every visible dot is occupied space, so a label never covers another point
   var placed = keys.filter(function (k) { return !dayNow || order.indexOf(k) >= 0; }).map(function (k) { var p = pts[k].p, d = (dayNow ? 10 : 7) * px; return [p[0] - d, p[1] - d, 2 * d, 2 * d]; });
-  // labels: below the point, else above, else hidden (the name is still in the details panel and the list)
-  function spot(x, y, len) {
-    var wd = len * fs * 0.56, hd = fs * 1.1;
-    var tries = [y + r * 1.6 + fs * 0.9, y - r * 1.6 - fs * 0.25];
+  // the map's own controls are occupied too: zoom buttons (top left), "north" tag (top right), scale bar (bottom left)
+  var V = view;
+  placed.push([V[0], V[1], 64 * px, 116 * px], [V[0] + V[2] - 80 * px, V[1], 80 * px, 36 * px], [V[0], V[1] + V[3] - 34 * px, 150 * px, 34 * px]);
+  // labels: try below, above, right and left of the point, inside the map; else no label
+  // (the name is still in the details panel, the point's own name and the list under the map)
+  function spot(x, y, wd) {
+    var hd = fs * 1.15, g = r * 1.4 + 2 * px;
+    var tries = [[x, y + g + fs * 0.85], [x, y - g - fs * 0.25], [x + g + wd / 2, y + fs * 0.35], [x - g - wd / 2, y + fs * 0.35]];
     for (var i = 0; i < tries.length; i++) {
-      var b = [x - wd / 2, tries[i] - fs * 0.9, wd, hd];
+      // a label above or below may slide sideways to stay inside the map
+      if (i < 2) tries[i][0] = Math.min(Math.max(tries[i][0], V[0] + wd / 2 + 3 * px), V[0] + V[2] - wd / 2 - 3 * px);
+      var b = [tries[i][0] - wd / 2 - 2 * px, tries[i][1] - fs * 0.9, wd + 4 * px, hd];
+      if (b[0] < V[0] || b[1] < V[1] || b[0] + b[2] > V[0] + V[2] || b[1] + b[3] > V[1] + V[3]) continue;
       var hit = placed.some(function (q) { return b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3]; });
       if (!hit) { placed.push(b); return tries[i]; }
     }
@@ -86,15 +97,20 @@ function paint() {
     hit.setAttribute('r', 22 * px);
     o.g.classList.toggle('dim', !inDay); o.g.classList.toggle('sel', k === sel);
     var label = (labels && inDay) || k === sel ? (P[k].n.length > 26 ? P[k].n.slice(0, 24) + '…' : P[k].n) : '';
-    var ly = label ? spot(o.p[0], o.p[1], label.length) : null;
-    o.t.textContent = ly == null ? '' : label;
-    o.t.setAttribute('y', ly == null ? o.p[1] : ly); o.t.setAttribute('font-size', fs); o.t.setAttribute('stroke-width', 3 * px);
+    // measure the real text width at this size, then find a free spot for it
+    o.t.setAttribute('font-size', fs); o.t.setAttribute('stroke-width', 3 * px);
+    o.t.textContent = label;
+    var at = label ? spot(o.p[0], o.p[1], o.t.getComputedTextLength ? o.t.getComputedTextLength() : label.length * fs * 0.56) : null;
+    if (!at) { o.t.textContent = ''; at = o.p; }
+    o.t.setAttribute('x', at[0]); o.t.setAttribute('y', at[1]);
+    var inView = o.p[0] >= view[0] && o.p[0] <= view[0] + view[2] && o.p[1] >= view[1] && o.p[1] <= view[1] + view[3];
+    if (label && !o.t.textContent && inView) hidden++;
     o.n.textContent = idx >= 0 ? String(idx + 1) : ''; o.n.setAttribute('font-size', 11 * px); o.n.setAttribute('y', o.p[1] + 4 * px);
     // only points that can be seen and used are in the Tab order; in a day, the name says the stop number
-    var inView = o.p[0] >= view[0] && o.p[0] <= view[0] + view[2] && o.p[1] >= view[1] && o.p[1] <= view[1] + view[3];
     o.g.setAttribute('tabindex', inDay && inView ? '0' : '-1');
     o.g.setAttribute('aria-label', (idx >= 0 ? (idx + 1) + '. ' : '') + P[k].n);
   });
+  hint.textContent = hidden && !dayNow ? 'חלק מהשמות לא מוצגים כי הנקודות צפופות: לוחצים על נקודה או על ＋ כדי לראות עוד.' : '';
   gLine.replaceChildren();
   if (order.length > 1) gLine.appendChild(s('polyline', { points: order.map(function (k) { return xy(k).join(','); }).join(' '), 'stroke-width': 2.5 * px, 'stroke-dasharray': (6 * px) + ' ' + (4 * px) }));
   // Tab order follows the route: the day's stops go last in the drawing, in stop order
@@ -161,10 +177,15 @@ function setDay(d, quiet) {
   Object.keys(areaBtns).forEach(function (k) { areaBtns[k].setAttribute('aria-pressed', 'false'); });
   if (d) {
     var st = dayStops(d), x = G.DAYS.filter(function (y) { return y.d === d; })[0];
-    view = fit(st, st.length > 1 ? 0.25 : 2);
+    view = fit(st, st.length > 1 ? 0.08 : 2);
     var skipped = x.stops.filter(function (t) { return !P[t[0]].ll; }).map(function (t) { return P[t[0]].n; }).filter(function (n, i, all) { return all.indexOf(n) === i; });
     cap.textContent = d + '.4: ' + st.length + ' עצירות על המפה, לפי הסדר' + (skipped.length ? '. בלי מיקום באתר: ' + skipped.join(', ') : '');
+    // numbered key: every stop's name, even where the map is too crowded for a label
+    mapKey.replaceChildren();
+    st.forEach(function (k) { var li = el('li'), bt = el('button', '', P[k].n); bt.type = 'button'; bt.addEventListener('click', function () { select(k, true); }); li.appendChild(bt); mapKey.appendChild(li); });
+    mapKey.hidden = false;
   } else { view = fit(keys); cap.textContent = 'כל המקומות בטיול: ' + keys.length; }
+  if (!d) { mapKey.hidden = true; mapKey.replaceChildren(); }
   paint();
   try { history.replaceState(null, '', location.pathname + query()); } catch (e) {}
 }

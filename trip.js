@@ -47,6 +47,7 @@ function draw(d) {
   q(D.keep('day.html?d=' + d), '📅', 'סדר יום');
   q('pack.html', '🎒', 'ציוד');
   q('route.html#rain', '☔', 'תוכנית גשם');
+  U.markExt(document);
 }
 
 if (st.phase === 'trip') {
