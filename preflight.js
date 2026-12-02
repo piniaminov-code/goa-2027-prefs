@@ -1,7 +1,7 @@
 /* Goa 2027 preflight checklist (pack.html #preflight): what to arrange, by time before the flight, plus a STATIC
    vaccines list. Every item comes from what the site already says (visa, health, Seder, lodging, transfer, Q&A).
    Ticks for the arrangement items are saved only in this browser (localStorage 'goa27_preflight').
-   The vaccines list has no checkboxes and nothing about health is ever stored. */
+   The vaccines list (including the travel-clinic appointment) has no checkboxes and nothing about health is ever stored. */
 (function () {
 'use strict';
 var U = window.GOA_PLAN, S = window.GOA_STATUS, box = document.getElementById('preflightBody');
@@ -17,7 +17,6 @@ var PHASES = [
   ['pf_survey','למלא את השאלון האישי, גם לילדים','דף הבית']]},
  {id:'month', t:'חודשיים עד שבוע לפני', when:'13.2-4.4.2027', from:'2027-02-13', to:'2027-04-04', items:[
   ['pf_visa','להגיש e-Visa לכל נוסע, כולל ילדים ותינוקות. מומלץ באמצע מרץ','כרטיס הוויזה'],
-  ['pf_clinic','לקבוע תור במרפאת מטיילים, כחודש לפני הנסיעה','כרטיס בריאות וחיסונים'],
   ['pf_jeeps','להזמין מראש ג׳יפים לדודסאגר אצל איגוד המפעילים','המסלול, 20.4'],
   ['pf_drive','לבדוק את זמני הנסיעה פאלולם-קולם-פונדה לפני שמתחייבים ליום דודסאגר','המסלול, 20.4'],
   ['pf_hotels','להחליט על המלונות לפני תאריכי הביטול החינם (20.3, 6.4, 11.4, 12.4)','תאריכים חשובים']]},
@@ -34,11 +33,11 @@ var PHASES = [
   ['pf_bag','תיק קטן אחד ללילה בדלהי, כדי לא לפתוח מזוודות','המסלול, 12.4'],
   ['pf_flight','המראה מנתב״ג ב־11:40, Air India AI140','לוח הטיסות']]}
 ];
+var t = S.today(), count = document.getElementById('pfCount'), note = document.getElementById('pfStoreNote');
 var KEY = 'goa27_preflight', state = {}, canStore = true;
 try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { canStore = false; state = {}; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { canStore = false; note.hidden = false; } }
 
-var t = S.today(), count = document.getElementById('pfCount'), note = document.getElementById('pfStoreNote');
 if (!canStore) note.hidden = false;
 function upd() {
   var all = 0, done = 0;

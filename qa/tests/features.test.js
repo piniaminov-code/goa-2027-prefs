@@ -151,6 +151,7 @@ const ctxOpts = vp => ({ viewport: vp, isMobile: vp.width < 500, hasTouch: vp.wi
       check('preflight: a tick is remembered in this browser', await pg.isChecked('#pf_visa'));
       const keys = await pg.evaluate(() => Object.keys(localStorage));
       check('preflight: storage holds only the known local keys', keys.every(k => k === 'goa27_preflight'), keys);
+      check('preflight: the travel-clinic item is not a checkbox', !(await pg.$('#pf_clinic')));
       check('preflight: no health words in stored data', await pg.evaluate(() => !/חיסון|צהבת|טיפוס|vacc/i.test(JSON.stringify(localStorage))));
       check('pack: packing checklist still renders', (await pg.$$('#checklist input[type=checkbox]')).length > 10);
       await ctx.close();
