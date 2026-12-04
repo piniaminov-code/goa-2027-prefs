@@ -1,0 +1,200 @@
+PASS status: 2026-12-02 is planning, 131 days to go  131
+PASS status: 2027-03-13 (30 days before) is the last month
+PASS status: 12.4 and 28.4 are trip days 1 and 17
+PASS status: 29.4 is after the trip
+PASS status: from 2027-04-01 the next dates are 6.4 (if chosen) then the official visa deadline 8.4
+PASS status: ?today= accepts only real dates
+PASS status: daylight-saving change does not shift days
+PASS index.html 390x844: no horizontal scroll  390
+PASS index.html 390x844: no page errors  []
+PASS index.html 390x844: Hebrew RTL
+PASS day.html 390x844: no horizontal scroll  390
+PASS day.html 390x844: no page errors  []
+PASS day.html 390x844: no requests outside the site (fonts aside)  []
+PASS day.html 390x844: Hebrew RTL
+PASS trip.html 390x844: no horizontal scroll  390
+PASS trip.html 390x844: no page errors  []
+PASS trip.html 390x844: no requests outside the site (fonts aside)  []
+PASS trip.html 390x844: Hebrew RTL
+PASS trip.html?today=2027-04-19 390x844: no horizontal scroll  390
+PASS trip.html?today=2027-04-19 390x844: no page errors  []
+PASS trip.html?today=2027-04-19 390x844: no requests outside the site (fonts aside)  []
+PASS trip.html?today=2027-04-19 390x844: Hebrew RTL
+PASS map.html 390x844: no horizontal scroll  390
+PASS map.html 390x844: no page errors  []
+PASS map.html 390x844: no requests outside the site (fonts aside)  []
+PASS map.html 390x844: Hebrew RTL
+PASS map.html?d=19 390x844: no horizontal scroll  390
+PASS map.html?d=19 390x844: no page errors  []
+PASS map.html?d=19 390x844: no requests outside the site (fonts aside)  []
+PASS map.html?d=19 390x844: Hebrew RTL
+PASS pack.html 390x844: no horizontal scroll  390
+PASS pack.html 390x844: no page errors  []
+PASS pack.html 390x844: no requests outside the site (fonts aside)  []
+PASS pack.html 390x844: Hebrew RTL
+PASS vote.html 390x844: no horizontal scroll  390
+PASS vote.html 390x844: no page errors  []
+PASS vote.html 390x844: no requests outside the site (fonts aside)  []
+PASS vote.html 390x844: Hebrew RTL
+PASS index.html 1366x768: no horizontal scroll  1366
+PASS index.html 1366x768: no page errors  []
+PASS index.html 1366x768: Hebrew RTL
+PASS day.html 1366x768: no horizontal scroll  1366
+PASS day.html 1366x768: no page errors  []
+PASS day.html 1366x768: no requests outside the site (fonts aside)  []
+PASS day.html 1366x768: Hebrew RTL
+PASS trip.html 1366x768: no horizontal scroll  1366
+PASS trip.html 1366x768: no page errors  []
+PASS trip.html 1366x768: no requests outside the site (fonts aside)  []
+PASS trip.html 1366x768: Hebrew RTL
+PASS trip.html?today=2027-04-19 1366x768: no horizontal scroll  1366
+PASS trip.html?today=2027-04-19 1366x768: no page errors  []
+PASS trip.html?today=2027-04-19 1366x768: no requests outside the site (fonts aside)  []
+PASS trip.html?today=2027-04-19 1366x768: Hebrew RTL
+PASS map.html 1366x768: no horizontal scroll  1366
+PASS map.html 1366x768: no page errors  []
+PASS map.html 1366x768: no requests outside the site (fonts aside)  []
+PASS map.html 1366x768: Hebrew RTL
+PASS map.html?d=19 1366x768: no horizontal scroll  1366
+PASS map.html?d=19 1366x768: no page errors  []
+PASS map.html?d=19 1366x768: no requests outside the site (fonts aside)  []
+PASS map.html?d=19 1366x768: Hebrew RTL
+PASS pack.html 1366x768: no horizontal scroll  1366
+PASS pack.html 1366x768: no page errors  []
+PASS pack.html 1366x768: no requests outside the site (fonts aside)  []
+PASS pack.html 1366x768: Hebrew RTL
+PASS vote.html 1366x768: no horizontal scroll  1366
+PASS vote.html 1366x768: no page errors  []
+PASS vote.html 1366x768: no requests outside the site (fonts aside)  []
+PASS vote.html 1366x768: Hebrew RTL
+PASS index.html 375x667: no horizontal scroll  375
+PASS index.html 375x667: no page errors  []
+PASS index.html 375x667: Hebrew RTL
+PASS day.html 375x667: no horizontal scroll  375
+PASS day.html 375x667: no page errors  []
+PASS day.html 375x667: no requests outside the site (fonts aside)  []
+PASS day.html 375x667: Hebrew RTL
+PASS trip.html 375x667: no horizontal scroll  375
+PASS trip.html 375x667: no page errors  []
+PASS trip.html 375x667: no requests outside the site (fonts aside)  []
+PASS trip.html 375x667: Hebrew RTL
+PASS trip.html?today=2027-04-19 375x667: no horizontal scroll  375
+PASS trip.html?today=2027-04-19 375x667: no page errors  []
+PASS trip.html?today=2027-04-19 375x667: no requests outside the site (fonts aside)  []
+PASS trip.html?today=2027-04-19 375x667: Hebrew RTL
+PASS map.html 375x667: no horizontal scroll  375
+PASS map.html 375x667: no page errors  []
+PASS map.html 375x667: no requests outside the site (fonts aside)  []
+PASS map.html 375x667: Hebrew RTL
+PASS map.html?d=19 375x667: no horizontal scroll  375
+PASS map.html?d=19 375x667: no page errors  []
+PASS map.html?d=19 375x667: no requests outside the site (fonts aside)  []
+PASS map.html?d=19 375x667: Hebrew RTL
+PASS pack.html 375x667: no horizontal scroll  375
+PASS pack.html 375x667: no page errors  []
+PASS pack.html 375x667: no requests outside the site (fonts aside)  []
+PASS pack.html 375x667: Hebrew RTL
+PASS vote.html 375x667: no horizontal scroll  375
+PASS vote.html 375x667: no page errors  []
+PASS vote.html 375x667: no requests outside the site (fonts aside)  []
+PASS vote.html 375x667: Hebrew RTL
+PASS home 2026-12-02: headline "עוד 131 ימים"  "עוד 131 ימים להמראה מנתב״ג (12.4.2027)"
+PASS home 2026-12-02: exactly one current phase  1
+PASS home 2027-04-15: headline "יום 4 מתוך 17"  "יום 4 מתוך 17 · דולפינים ומבצר"
+PASS home 2027-04-15: exactly one current phase  1
+PASS home 2027-05-01: headline "חזרנו הביתה"  "חזרנו הביתה · הטיול הסתיים ב־28.4.2027"
+PASS home 2027-05-01: exactly one current phase  1
+PASS home in trip: first next step opens trip mode (date kept for preview)  "trip.html?today=2027-04-15"
+PASS day.html?d=20 shows 20.4
+PASS day: next goes to 21.4 (Seder)
+PASS day: URL hash follows the day
+PASS day: first day disables "previous"
+PASS day 12: shows the flight AI140
+PASS day: during the trip opens on today and marks it
+PASS trip 19.4: today card is 19.4
+PASS trip 19.4: tomorrow is 20.4 and says what to prepare
+PASS trip 19.4: has a Google Maps route for today
+PASS trip: big text toggles and is remembered
+PASS trip: big text still on after reload
+PASS trip before the trip: says so and offers a day preview
+PASS trip preview of 27.4: tomorrow is 28.4
+PASS trip preview: 28.4 has no tomorrow
+PASS trip after the trip: says it is over
+PASS map: one point per place with site coordinates  [28,28]
+PASS map day 19: stops numbered in order  ["1","2","3"]
+PASS map day 19: route line drawn
+PASS map day 19: URL keeps the day
+PASS map: Enter on a point opens its details with days and a maps link  "חוף פאלולםפאלולם ואגונדהבימים: 17.4 · 18.4 · 19.4🗺️ פתיחה בגוגל מפות (נפתח בחלו"
+PASS map: area button resets the day filter
+PASS map: list button selects a place
+PASS preflight 1.3.2027: current phase is "two months to a week before"
+PASS preflight: vaccines list has no inputs (static)
+PASS preflight: vaccines list names hepatitis A and typhoid, says not medical advice
+PASS preflight: a tick is remembered in this browser
+PASS preflight: storage holds only the known local keys  ["goa27_preflight"]
+PASS preflight: the travel-clinic item is not a checkbox
+PASS preflight: no health words in stored data
+PASS pack: packing checklist still renders
+PASS vote: demo banner visible
+PASS vote: only placeholder families
+PASS vote: no free-text inputs
+PASS vote: two demo families counted locally  {"dolphins":{"north":2,"south":0,"both":0},"arpora":{"move":0,"skip":0},"agonda":{"sunset":0,"stay":0},"open":{"rest":0,"cavatina":0,"alt":0}}
+PASS vote: nothing sent outside the page  []
+PASS map: svg exposes its point buttons (not role=img)
+PASS map: points outside the view are out of the Tab order  0
+PASS map: point tap area >= 44px  44
+PASS map day 15: Tab order and names follow the stop numbers  ["1. חוף סינקרים","2. מבצר Aguada","3. Britto's, באגה"]
+PASS map: labels render at a readable size (>= 12px)  15
+PASS day: "next" keeps focus on the button
+PASS day print: agenda text is black  ["rgb(0, 0, 0)","rgb(0, 0, 0)"]
+PASS vote: one status region announces changes
+PASS home: index.html has no link to the vote demo (owner decision)
+PASS day.html?d=19: every outside link says it opens a new tab (8 links)  []
+PASS trip.html?today=2027-04-19: every outside link says it opens a new tab (9 links)  []
+PASS map.html?d=19&p=agonda: every outside link says it opens a new tab (13 links)  []
+PASS pack.html: every outside link says it opens a new tab (5 links)  []
+PASS route.html: every outside link says it opens a new tab (188 links)  []
+PASS vote: each question title is a heading inside its legend  ["1. שייט דולפינים: מתי?","2. שוק הלילה בארפורה (מוצאי שבת 17.4)","3. ערב 19.4: לאן?","4. הימים הפתוחים 25-26.4"]
+PASS map 390 all: labels never overlap each other or other points, and stay inside the map  {"labels":0,"ll":0,"ld":0,"out":0}
+PASS map 390 north: labels never overlap each other or other points, and stay inside the map  {"labels":6,"ll":0,"ld":0,"out":0}
+PASS map 390 north: area view shows some names  6
+PASS map 390 palolem: labels never overlap each other or other points, and stay inside the map  {"labels":6,"ll":0,"ld":0,"out":0}
+PASS map 390 palolem: area view shows some names  6
+PASS map 390 south: labels never overlap each other or other points, and stay inside the map  {"labels":9,"ll":0,"ld":0,"out":0}
+PASS map 390 south: area view shows some names  9
+PASS map 390 inland: labels never overlap each other or other points, and stay inside the map  {"labels":9,"ll":0,"ld":0,"out":0}
+PASS map 390 inland: area view shows some names  9
+PASS map 390 15.4: labels never overlap each other or other points, and stay inside the map  {"labels":2,"ll":0,"ld":0,"out":0}
+PASS map 390 15.4: numbered key lists every stop in order  ["חוף סינקרים","מבצר Aguada","Britto's, באגה"]
+PASS map 390 19.4: labels never overlap each other or other points, and stay inside the map  {"labels":1,"ll":0,"ld":0,"out":0}
+PASS map 390 19.4: numbered key lists every stop in order  ["חוף פאלולם","חוף אגונדה","Zest, אגונדה"]
+PASS map 390 20.4: labels never overlap each other or other points, and stay inside the map  {"labels":2,"ll":0,"ld":0,"out":0}
+PASS map 390 20.4: numbered key lists every stop in order  ["מפלי דודסאגר (ג׳יפים מקולם)","מטע התבלינים Sahakari, פונדה"]
+PASS map 390 24.4: labels never overlap each other or other points, and stay inside the map  {"labels":3,"ll":0,"ld":0,"out":0}
+PASS map 390 24.4: numbered key lists every stop in order  ["חוף בנאולים","חוף קולבה","Martin's Corner, בטלבטים"]
+PASS map 1366 all: labels never overlap each other or other points, and stay inside the map  {"labels":0,"ll":0,"ld":0,"out":0}
+PASS map 1366 north: labels never overlap each other or other points, and stay inside the map  {"labels":10,"ll":0,"ld":0,"out":0}
+PASS map 1366 north: area view shows some names  10
+PASS map 1366 palolem: labels never overlap each other or other points, and stay inside the map  {"labels":8,"ll":0,"ld":0,"out":0}
+PASS map 1366 palolem: area view shows some names  8
+PASS map 1366 south: labels never overlap each other or other points, and stay inside the map  {"labels":8,"ll":0,"ld":0,"out":0}
+PASS map 1366 south: area view shows some names  8
+PASS map 1366 inland: labels never overlap each other or other points, and stay inside the map  {"labels":7,"ll":0,"ld":0,"out":0}
+PASS map 1366 inland: area view shows some names  7
+PASS map 1366 15.4: labels never overlap each other or other points, and stay inside the map  {"labels":3,"ll":0,"ld":0,"out":0}
+PASS map 1366 15.4: numbered key lists every stop in order  ["חוף סינקרים","מבצר Aguada","Britto's, באגה"]
+PASS map 1366 19.4: labels never overlap each other or other points, and stay inside the map  {"labels":1,"ll":0,"ld":0,"out":0}
+PASS map 1366 19.4: numbered key lists every stop in order  ["חוף פאלולם","חוף אגונדה","Zest, אגונדה"]
+PASS map 1366 20.4: labels never overlap each other or other points, and stay inside the map  {"labels":2,"ll":0,"ld":0,"out":0}
+PASS map 1366 20.4: numbered key lists every stop in order  ["מפלי דודסאגר (ג׳יפים מקולם)","מטע התבלינים Sahakari, פונדה"]
+PASS map 1366 24.4: labels never overlap each other or other points, and stay inside the map  {"labels":3,"ll":0,"ld":0,"out":0}
+PASS map 1366 24.4: numbered key lists every stop in order  ["חוף בנאולים","חוף קולבה","Martin's Corner, בטלבטים"]
+PASS day.html: tap targets >= 44x44  []
+PASS trip.html?today=2027-04-19: tap targets >= 44x44  []
+PASS map.html: tap targets >= 44x44  []
+PASS map.html?d=19: tap targets >= 44x44  []
+PASS pack.html: tap targets >= 44x44  []
+PASS vote.html: tap targets >= 44x44  []
+PASS index.html: tap targets >= 44x44  []
+
+198 passed, 0 failed

@@ -1,0 +1,110 @@
+diff --git a/home-status.js b/home-status.js
+index 9ba31ef..9f1947e 100644
+--- a/home-status.js
++++ b/home-status.js
+@@ -52,7 +52,7 @@ function render() {
+   if (st.phase === 'trip' && st.day) {
+     var first = st.day.stops.filter(function (s) { return s[1]; })[0];
+     item('📱', 'מצב טיול: מה עושים היום', 'trip.html', first ? 'מתחילים: ' + first[1] + ' · ' + G.P[first[0]].n : 'לינה: ' + st.day.night);
+-    item('🗺️', 'המפה של היום', 'map.html?d=' + st.day.d);
++    if (st.day.stops.some(function (s) { return G.P[s[0]].ll; })) item('🗺️', 'המפה של היום', 'map.html?d=' + st.day.d);
+   } else if (st.phase === 'after') {
+     item('📸', 'לגלריה', 'gallery.html');
+   } else {
+@@ -62,7 +62,7 @@ function render() {
+         fmt(d.date) + (d.approx ? ' (בערך)' : '') + ' · ' + (n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים') + (d.cond ? ' · רק אם האפשרות תיבחר' : ''));
+     });
+     if (st.phase === 'plan') item('📝', 'למלא את השאלון האישי', '#personal-questionnaires', 'כל משפחה, וגם הילדים');
+-    item('✅', 'צ׳ק־ליסט לפני הטיסה', 'pack.html#preflight', 'לפי זמנים: חודשיים לפני, חודש לפני, שבוע לפני, יום הטיסה');
++    item('✅', 'צ׳ק־ליסט לפני הטיסה', 'pack.html#preflight', 'לפי זמנים: עד חודשיים לפני, חודשיים עד שבוע לפני, השבוע האחרון, יום הטיסה');
+   }
+   body.appendChild(ul);
+ 
+diff --git a/index.html b/index.html
+index 98d5a02..ae87f48 100644
+--- a/index.html
++++ b/index.html
+@@ -8,7 +8,7 @@
+ <script src="chat.js?v=5" defer></script>
+ <script src="trip-data.js?v=1" defer></script>
+ <script src="trip-status.js?v=1" defer></script>
+-<script src="home-status.js?v=1" defer></script>
++<script src="home-status.js?v=2" defer></script>
+ <script src="music.js?v=13" defer></script>
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <link rel="manifest" href="manifest.webmanifest">
+diff --git a/pack.html b/pack.html
+index fbf26a5..d7ab7f5 100644
+--- a/pack.html
++++ b/pack.html
+@@ -25,8 +25,8 @@
+ <link rel="stylesheet" href="features.css?v=1">
+ <script src="trip-data.js?v=1" defer></script>
+ <script src="plan.js?v=2" defer></script>
+-<script src="pack.js?v=1" defer></script>
+ <script src="trip-status.js?v=1" defer></script>
++<script src="pack.js?v=2" defer></script>
+ <script src="preflight.js?v=1" defer></script>
+ </head>
+ <body>
+diff --git a/pack.js b/pack.js
+index 0488e79..422ad9f 100644
+--- a/pack.js
++++ b/pack.js
+@@ -6,7 +6,8 @@ if (!G || !U) return;
+ var el = U.el, KEY = 'goa27pack';
+ 
+ /* ---------- deadlines ---------- */
+-var today = new Date(); today.setHours(0, 0, 0, 0);
++// the same "today" as the home card and the preflight checklist (trip-status.js, which honours ?today= previews)
++var S = window.GOA_STATUS, today = S ? S.parse(S.today()) : new Date(); today.setHours(0, 0, 0, 0);
+ var ol = document.getElementById('deadlines');
+ G.DEADLINES.forEach(function (x) {
+   var p = x.date.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), diff = Math.round((d - today) / 864e5);
+diff --git a/sw.js b/sw.js
+index 6659cc4..bf8b0dc 100644
+--- a/sw.js
++++ b/sw.js
+@@ -7,12 +7,12 @@
+    - Versioned files (?v=...): cache first for that exact version; a new ?v= fetches the new file.
+    - Nothing a person types is stored here: questionnaire answers are POSTed and never cached; the packing,
+      preflight and vote-demo ticks live in localStorage. Bump CACHE when the shell list changes; old caches are deleted on activate. */
+-var CACHE = 'goa-shell-v5';
++var CACHE = 'goa-shell-v6';
+ var PRECACHE = [
+   'index.html', 'route.html', 'pack.html', 'mia.html', 'day.html', 'trip.html', 'map.html', 'vote.html',
+-  'plan.css?v=2', 'plan.js?v=2', 'route.js?v=1', 'pack.js?v=1', 'trip-data.js?v=1',
+-  'trip-status.js?v=1', 'day-view.js?v=1', 'day.js?v=1', 'trip.js?v=1', 'map.js?v=1', 'vote.js?v=1', 'preflight.js?v=1',
+-  'home-status.js?v=1', 'features.css?v=1', 'home.css?v=1',
++  'plan.css?v=2', 'plan.js?v=2', 'route.js?v=1', 'pack.js?v=2', 'trip-data.js?v=1',
++  'trip-status.js?v=1', 'day-view.js?v=1', 'day.js?v=1', 'trip.js?v=2', 'map.js?v=1', 'vote.js?v=1', 'preflight.js?v=1',
++  'home-status.js?v=2', 'features.css?v=1', 'home.css?v=1',
+   'pwa.css?v=1', 'pwa.js?v=1', 'manifest.webmanifest', 'favicon.ico',
+   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+   'personal-questions.js', 'chat.js', 'music.js'
+diff --git a/trip.html b/trip.html
+index 7ab2bc2..eb056e7 100644
+--- a/trip.html
++++ b/trip.html
+@@ -27,7 +27,7 @@
+ <script src="trip-status.js?v=1" defer></script>
+ <script src="plan.js?v=2" defer></script>
+ <script src="day-view.js?v=1" defer></script>
+-<script src="trip.js?v=1" defer></script>
++<script src="trip.js?v=2" defer></script>
+ </head>
+ <body>
+ <div class="wrap">
+diff --git a/trip.js b/trip.js
+index 89188a1..3891429 100644
+--- a/trip.js
++++ b/trip.js
+@@ -33,7 +33,7 @@ function draw(d) {
+     if (first) c.appendChild(el('p', '', '⏰ מתחילים: ' + first[1] + ' · ' + G.P[first[0]].n));
+     c.appendChild(el('p', '', '🛏️ לינה: ' + t.night));
+     if (t.bring && t.bring.length) c.appendChild(el('p', '', '🎒 להכין בערב: ' + t.bring.map(function (b) { return G.BRING[b]; }).join(' · ')));
+-    D.flightsOn(t.d).forEach(function (f) { c.appendChild(el('p', '', '✈️ ' + f.code + ' · ' + f.note)); });
++    D.flightsOn(t.d).filter(function (f) { return +f.dep.split('.')[0] === t.d; }).forEach(function (f) { c.appendChild(el('p', '', '✈️ ' + f.code + ' · ' + f.note)); });
+     c.appendChild(link(D.keep('day.html?d=' + t.d), 'לכל היום של מחר ←', 'ag-btn'));
+     tomBox.replaceChildren(c);
+   }

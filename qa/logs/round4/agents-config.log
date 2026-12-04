@@ -1,0 +1,41 @@
+PASS there are project specialist definitions
+PASS implementer.md: has a front matter block
+PASS implementer.md: name matches the file name
+PASS implementer.md: has a description and a tools list
+PASS implementer.md: body says it never calls or spawns other agents (one level of delegation)
+PASS implementer.md: body defines a return format
+PASS qa-verifier.md: has a front matter block
+PASS qa-verifier.md: name matches the file name
+PASS qa-verifier.md: has a description and a tools list
+PASS qa-verifier.md: body says it never calls or spawns other agents (one level of delegation)
+PASS qa-verifier.md: body defines a return format
+PASS qa-verifier.md: read-only agent has no Edit, Write or Bash
+PASS release-safety-reviewer.md: has a front matter block
+PASS release-safety-reviewer.md: name matches the file name
+PASS release-safety-reviewer.md: has a description and a tools list
+PASS release-safety-reviewer.md: body says it never calls or spawns other agents (one level of delegation)
+PASS release-safety-reviewer.md: body defines a return format
+PASS release-safety-reviewer.md: read-only agent has no Edit, Write or Bash
+PASS research-analyst.md: has a front matter block
+PASS research-analyst.md: name matches the file name
+PASS research-analyst.md: has a description and a tools list
+PASS research-analyst.md: body says it never calls or spawns other agents (one level of delegation)
+PASS research-analyst.md: body defines a return format
+PASS research-analyst.md: read-only agent has no Edit, Write or Bash
+PASS ux-accessibility-reviewer.md: has a front matter block
+PASS ux-accessibility-reviewer.md: name matches the file name
+PASS ux-accessibility-reviewer.md: has a description and a tools list
+PASS ux-accessibility-reviewer.md: body says it never calls or spawns other agents (one level of delegation)
+PASS ux-accessibility-reviewer.md: body defines a return format
+PASS ux-accessibility-reviewer.md: read-only agent has no Edit, Write or Bash
+PASS manager skill: front matter with name and description
+PASS manager skill: routing table lists exactly the project agents
+PASS manager skill: routing row for research-analyst uses the agent's own description
+PASS manager skill: routing row for implementer uses the agent's own description
+PASS manager skill: routing row for qa-verifier uses the agent's own description
+PASS manager skill: routing row for ux-accessibility-reviewer uses the agent's own description
+PASS manager skill: routing row for release-safety-reviewer uses the agent's own description
+PASS manager skill: project facts name every check script in the repo
+PASS manager skill: every file the project facts name exists
+
+39 passed, 0 failed
