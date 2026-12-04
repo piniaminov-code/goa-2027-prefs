@@ -33,7 +33,11 @@ function draw(d) {
     if (first) c.appendChild(el('p', '', '⏰ מתחילים: ' + first[1] + ' · ' + G.P[first[0]].n));
     c.appendChild(el('p', '', '🛏️ לינה: ' + t.night));
     if (t.bring && t.bring.length) c.appendChild(el('p', '', '🎒 להכין בערב: ' + t.bring.map(function (b) { return G.BRING[b]; }).join(' · ')));
-    D.flightsOn(t.d).filter(function (f) { return +f.dep.split('.')[0] === t.d; }).forEach(function (f) { c.appendChild(el('p', '', '✈️ ' + f.code + ' · ' + f.note)); });
+    D.flightsOn(t.d).forEach(function (f) {
+      var tm = function (s) { return s.split(' · ')[1]; };
+      if (+f.dep.split('.')[0] === t.d) c.appendChild(el('p', '', '✈️ ' + f.code + ' · המראה ' + tm(f.dep) + ' · ' + f.note));
+      else c.appendChild(el('p', '', '🛬 ' + f.code + ' · נחיתה ב־' + tm(f.arr) + ', בטיסה שממריאה הערב'));
+    });
     c.appendChild(link(D.keep('day.html?d=' + t.d), 'לכל היום של מחר ←', 'ag-btn'));
     tomBox.replaceChildren(c);
   }

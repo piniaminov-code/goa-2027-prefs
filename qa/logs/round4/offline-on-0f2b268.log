@@ -1,0 +1,50 @@
+PASS index.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS route.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS pack.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS mia.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS day.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS trip.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS map.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS vote.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
+PASS online: service worker installed and all 34 shell files cached in goa-shell-v6  ["goa-shell-v6"]
+PASS online: only the current shell cache exists  ["goa-shell-v6"]
+PASS online: page is controlled by the service worker after reload
+PASS offline day.html?d=20: renders from the cache ("דודסאגר")  "יום טיול: דודסאגר ותבלינים"
+PASS offline day.html?d=20: no page errors  []
+PASS offline day.html?d=20: shows the "no connection" note
+PASS offline trip.html?today=2027-04-19: renders from the cache ("חוף הפרפרים")  "סירה לחוף הפרפרים"
+PASS offline trip.html?today=2027-04-19: no page errors  []
+PASS offline trip.html?today=2027-04-19: shows the "no connection" note
+PASS offline map.html?d=19: renders from the cache ("אגונדה")  "חוף פאלולםחוף אגונדהZest, אגונדה"
+PASS offline map.html?d=19: no page errors  []
+PASS offline map.html?d=19: shows the "no connection" note
+PASS offline pack.html: renders from the cache ("צ׳ק־ליסט")  "\n    ✅ צ׳ק־ליסט לפני הטיסה, לפי זמנים\n    מה לסדר ומתי. השלב"
+PASS offline pack.html: no page errors  []
+PASS offline pack.html: shows the "no connection" note
+PASS offline vote.html: renders from the cache ("דולפינים")  "1. שייט דולפינים: מתי?מהמסלול, 23.4: \"אם השייט כבר נעשה בצפו"
+PASS offline vote.html: no page errors  []
+PASS offline vote.html: shows the "no connection" note
+PASS offline route.html#d15: renders from the cache ("דולפינים")  "15אפריליום ה׳לינה:\nצפוןדולפינים ומבצרצפון גואה1בסיס הצפון: ק"
+PASS offline route.html#d15: no page errors  []
+PASS offline route.html#d15: shows the "no connection" note
+PASS offline index.html?today=2027-04-15: renders from the cache ("יום 4 מתוך 17")  "יום 4 מתוך 17 · דולפינים ומבצר"
+PASS offline index.html?today=2027-04-15: no page errors  []
+PASS offline: Google Maps links are still present (they open when the connection is back)
+PASS offline: the home page has no link to the vote demo
+PASS offline tap: home status → trip mode (same preview date)
+PASS offline tap: trip mode → day view
+PASS offline tap: day view → that day on the map
+PASS offline tap: map → day view
+PASS offline tap: day view → trip mode
+PASS offline tap: trip mode → home
+PASS offline tap: home menu → map
+PASS offline tap: map → home
+PASS offline tap: home menu → day view
+PASS offline tap: day view → home
+PASS offline tap: home menu → preflight (pack)
+PASS offline tap: pack → home
+PASS offline tap: home menu → trip mode
+PASS offline tap: vote demo (opened directly) → home
+PASS offline tap tour: no page errors  []
+
+48 passed, 0 failed

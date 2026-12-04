@@ -6,8 +6,8 @@ PASS day.html: every versioned file it loads is precached (same URL, or unversio
 PASS trip.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
 PASS map.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
 PASS vote.html: every versioned file it loads is precached (same URL, or unversioned for the offline fallback)  []
-PASS online: service worker installed and all 34 shell files cached in goa-shell-v6  ["goa-shell-v6"]
-PASS online: only the current shell cache exists  ["goa-shell-v6"]
+PASS online: service worker installed and all 34 shell files cached in goa-shell-v7  ["goa-shell-v7"]
+PASS online: only the current shell cache exists  ["goa-shell-v7"]
 PASS online: page is controlled by the service worker after reload
 PASS offline day.html?d=20: renders from the cache ("דודסאגר")  "יום טיול: דודסאגר ותבלינים"
 PASS offline day.html?d=20: no page errors  []

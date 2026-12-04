@@ -72,11 +72,14 @@ check('data: the last-day airport time (20:00, 23:10) matches the last Goa fligh
       }
       // flights: the agenda shows every flight that departs or lands that day
       for (const f of G.FLIGHTS) if ((dayNum(f.dep) === x.d || dayNum(f.arr) === x.d) && !trip.fl.includes(f.code)) bad.fl.push([x.d, f.code]);
-      // tomorrow (what to get ready tonight) lists only the flights that depart tomorrow
-      const t = G.DAYS.find(y => y.d === x.d + 1);
+      // tomorrow (what to get ready tonight): a flight that departs tomorrow shows with its take-off time and note;
+      // one that only lands tomorrow (it leaves tonight) shows its landing time, without tonight's airport note
+      const t = G.DAYS.find(y => y.d === x.d + 1), hm = s => s.split(' · ')[1];
       if (t) for (const f of G.FLIGHTS) {
-        const shown = trip.tom.includes(f.code), should = dayNum(f.dep) === t.d;
-        if (shown !== should) bad.tom.push([x.d, f.code, shown ? 'shown' : 'missing']);
+        const shown = trip.tom.includes(f.code);
+        if (dayNum(f.dep) === t.d) { if (!shown || !trip.tom.includes(hm(f.dep)) || !trip.tom.includes(f.note)) bad.tom.push([x.d, f.code, 'departure without time or note']); }
+        else if (dayNum(f.arr) === t.d) { if (!shown || !trip.tom.includes(hm(f.arr)) || trip.tom.includes(f.note)) bad.tom.push([x.d, f.code, 'landing not explained, or tonight\'s note repeated']); }
+        else if (shown) bad.tom.push([x.d, f.code, 'not tomorrow']);
       }
     }
     check('every trip day: home card says "day N of 17 · title"', !bad.home.length, bad.home);
@@ -87,7 +90,7 @@ check('data: the last-day airport time (20:00, 23:10) matches the last Goa fligh
     check('home "map of the day" link: present on mapped days, absent on days with no place on the map (12, 25, 28.4)', !bad.homeMap.length, bad.homeMap);
     check('day view and trip mode: no map link on days with no place on the map', !bad.dayMap.length && !bad.tripMap.length, [bad.dayMap, bad.tripMap]);
     check('every flight appears on the agenda of the day it departs and the day it lands', !bad.fl.length, bad.fl);
-    check('trip mode "tomorrow" lists exactly the flights departing tomorrow (27.4 does not repeat "at the airport by 20:00" for 28.4)', !bad.tom.length, bad.tom);
+    check('trip mode "tomorrow": departures with take-off time; on 27.4 the 01:50 landing is explained and "at the airport by 20:00" is not repeated', !bad.tom.length, bad.tom);
 
     // ---------- 2. before the trip: home card, deadlines list and preflight checklist agree ----------
     const PF = await open('pack.html', () => window.GOA_PREFLIGHT.PHASES.map(p => ({ id: p.id, t: p.t, from: p.from, to: p.to, items: p.items.map(i => i[0] + ' ' + i[1]) })));
@@ -102,17 +105,27 @@ check('data: the last-day airport time (20:00, 23:10) matches the last Goa fligh
       const home = await open('index.html?today=' + t, () => ({ sub: [...document.querySelectorAll('#trip-status a[href*="#preflight"] small')].map(s => s.textContent).join(),
         next: [...document.querySelectorAll('#trip-status a[href*="#deadlines"]')].map(a => [a.querySelector('b').textContent, a.querySelector('small').textContent]) }));
       const pack = await open('pack.html?today=' + t + '#deadlines', () => ({ dl: [...document.querySelectorAll('#deadlines li')].map(l => [l.querySelector('.tx').firstChild.textContent, l.querySelector('.dt small').textContent]),
-        now: [...document.querySelectorAll('.pf-phase.now h3')].map(h => h.id) }));
+        now: [...document.querySelectorAll('.pf-phase.now h3')].map(h => h.id), note: document.querySelector('#deadlines').parentNode.textContent }));
+      const [yy, mm, dd] = t.split('-').map(Number);
+      check(`${t}: pack.html says a preview date is active (as the home card and trip mode do)`, pack.note.includes('תצוגה מקדימה לתאריך ' + dd + '.' + mm + '.' + yy));
       // the countdown on the deadlines list is the one the home card shows, for the same (preview) date
-      const wrong = G.DEADLINES.map((d, i) => { const n = S.diffDays(t, d.date), want = n < 0 ? 'עבר' : n === 0 ? 'היום' : 'בעוד ' + n + ' ימים'; return pack.dl[i] && pack.dl[i][1].includes(want) ? null : [d.date, pack.dl[i] && pack.dl[i][1], want]; }).filter(Boolean);
+      const wrong = G.DEADLINES.map((d, i) => { const n = S.diffDays(t, d.date), want = n < 0 ? 'עבר' : n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'; return pack.dl[i] && pack.dl[i][1].includes(want) ? null : [d.date, pack.dl[i] && pack.dl[i][1], want]; }).filter(Boolean);
       check(`${t}: the deadlines list on pack.html counts down from the same date as the home card`, !wrong.length, wrong);
       // (startsWith: an outside link also carries the screen-reader "new window" hint)
-      const mism = home.next.filter(([txt, sub]) => { const row = pack.dl.find(r => r[0].startsWith(txt)); const m = /בעוד \d+ ימים|היום|מחר/.exec(sub); return !row || !m || (m[0] === 'מחר' ? !row[1].includes('בעוד 1 ימים') : !row[1].includes(m[0])); });
+      const mism = home.next.filter(([txt, sub]) => { const row = pack.dl.find(r => r[0].startsWith(txt)); const m = /בעוד \d+ ימים|היום|מחר/.exec(sub); return !row || !m || !row[1].includes(m[0]); });
       check(`${t}: every deadline on the home card shows the same countdown on pack.html`, home.next.length > 0 && !mism.length, mism);
       const nowPhase = PF.find(p => t >= p.from && t <= p.to);
       check(`${t}: preflight marks the phase that contains the date as "now"`, nowPhase && pack.now.join() === 'pf-' + nowPhase.id, pack.now);
       check(`${t}: the home checklist link names the preflight phases exactly`, PF.every(p => home.sub.includes(p.t)), home.sub);
     }
+
+    // ---------- 2b. "what is still open" names every lodging stage whose hotel is not chosen (base:1 in trip-data.js) ----------
+    const openList = await open('index.html?today=2027-03-01', () => document.querySelector('#trip-status .ts-open').textContent);
+    // each base place (no hotel chosen or booked yet) and the word the list uses for its area
+    const AREA = { candolim: 'בצפון', palolem: 'בפאלולם', south: 'בדרום', delhiHotel: 'בדלהי' };
+    const bases = Object.keys(G.P).filter(k => G.P[k].base);
+    const unnamed = bases.filter(k => !AREA[k] || !openList.includes(AREA[k]));
+    check('home "what is still open": names every base whose hotel is not chosen or booked (north, Palolem, south, Delhi)', bases.length > 0 && !unnamed.length, unnamed);
 
     // ---------- 3. vaccines: a fixed generic list, no personal health data, clinic is plain text ----------
     const vax = await open('pack.html?today=2027-03-01', () => {

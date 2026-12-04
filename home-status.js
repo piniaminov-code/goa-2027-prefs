@@ -71,7 +71,7 @@ function render() {
     var open = el('details', 'ts-open');
     open.appendChild(el('summary', '', 'מה עוד פתוח'));
     var ol = el('ul');
-    ['המלונות בפאלולם ובסיום בדרום טרם נבחרו', 'המלון בדלהי טרם הוזמן', 'הרישום לליל הסדר בחב״ד פאלולם טרם נפתח', 'תאריכי Spirit of Goa Festival 2027 טרם פורסמו', 'זמני נסיעה שמסומנים ❓ במסלול לא נבדקו']
+    ['המלונות בצפון, בפאלולם ובסיום בדרום טרם נבחרו', 'המלון בדלהי טרם הוזמן', 'הרישום לליל הסדר בחב״ד פאלולם טרם נפתח', 'תאריכי Spirit of Goa Festival 2027 טרם פורסמו', 'זמני נסיעה שמסומנים ❓ במסלול לא נבדקו']
       .forEach(function (t) { ol.appendChild(el('li', '', t)); });
     open.appendChild(ol);
     body.appendChild(open);

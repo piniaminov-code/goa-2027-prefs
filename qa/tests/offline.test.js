@@ -117,18 +117,18 @@ for (const page of PRECACHE.filter(u => /\.html$/.test(u))) {
     await tap('#trip-status .ts-next a[href^="trip.html"]', ['#todayBox h3', 'דולפינים'], 'home status → trip mode (same preview date)');
     await tap('#quick a[href^="day.html"]', ['#dayBox h2', 'דולפינים'], 'trip mode → day view');
     await tap('#dayBox a[href^="map.html?d=15"]', ['#daySel', '15'], 'day view → that day on the map');
-    await tap('a[href="day.html"]', ['#dayBox h2', ''], 'map → day view');
-    await tap('a[href="trip.html"]', ['#tripLine', 'יום'], 'day view → trip mode');
-    await tap('a[href="index.html"]', ['#trip-status', ''], 'trip mode → home');
+    await tap('a[href="day.html"]', ['#dayPos', 'מתוך 17'], 'map → day view');
+    await tap('a[href="trip.html"]', ['#todayH', '.4'], 'day view → trip mode');
+    await tap('a[href="index.html"]', ['#trip-status h2', 'איפה אנחנו עומדים'], 'trip mode → home');
     await tap('#secnav a[href="map.html"]', ['#mapCaption', 'כל גואה'], 'home menu → map');
-    await tap('a[href="index.html"]', ['#trip-status', ''], 'map → home');
-    await tap('#secnav a[href="day.html"]', ['#dayBox h2', ''], 'home menu → day view');
-    await tap('a[href="index.html"]', ['#trip-status', ''], 'day view → home');
+    await tap('a[href="index.html"]', ['#trip-status h2', 'איפה אנחנו עומדים'], 'map → home');
+    await tap('#secnav a[href="day.html"]', ['#dayPos', 'מתוך 17'], 'home menu → day view');
+    await tap('a[href="index.html"]', ['#trip-status h2', 'איפה אנחנו עומדים'], 'day view → home');
     await tap('#secnav a[href="pack.html"]', ['#preflight', 'צ׳ק־ליסט'], 'home menu → preflight (pack)');
-    await tap('a[href="index.html"]', ['#trip-status', ''], 'pack → home');
-    await tap('#secnav a[href="trip.html"]', ['#tripLine', ''], 'home menu → trip mode');
+    await tap('a[href="index.html"]', ['#trip-status h2', 'איפה אנחנו עומדים'], 'pack → home');
+    await tap('#secnav a[href="trip.html"]', ['#todayH', '.4'], 'home menu → trip mode');
     await nav.goto(U + 'vote.html', { waitUntil: 'load' });
-    await tap('a[href="index.html"]', ['#trip-status', ''], 'vote demo (opened directly) → home');
+    await tap('a[href="index.html"]', ['#trip-status h2', 'איפה אנחנו עומדים'], 'vote demo (opened directly) → home');
     check('offline tap tour: no page errors', navErrs.length === 0, navErrs);
     await nav.close();
   } finally {

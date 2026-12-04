@@ -9,11 +9,12 @@ var el = U.el, KEY = 'goa27pack';
 // the same "today" as the home card and the preflight checklist (trip-status.js, which honours ?today= previews)
 var S = window.GOA_STATUS, today = S ? S.parse(S.today()) : new Date(); today.setHours(0, 0, 0, 0);
 var ol = document.getElementById('deadlines');
+if (S && /[?&]today=/.test(location.search)) { var pv = el('p', 'sub preview-note', 'תצוגה מקדימה לתאריך ' + today.getDate() + '.' + (today.getMonth() + 1) + '.' + today.getFullYear() + ': הספירה לאחור והשלב "עכשיו" בצ׳ק־ליסט מחושבים לפיו.'); ol.parentNode.insertBefore(pv, ol); }
 G.DEADLINES.forEach(function (x) {
   var p = x.date.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), diff = Math.round((d - today) / 864e5);
   var li = el('li', diff < 0 ? 'past' : diff <= 30 ? 'soon' : '');
   var dt = el('div', 'dt', +p[2] + '.' + +p[1]);
-  dt.appendChild(el('small', '', (x.approx ? 'בערך · ' : '') + (diff < 0 ? 'עבר' : diff === 0 ? 'היום' : 'בעוד ' + diff + ' ימים')));
+  dt.appendChild(el('small', '', (x.approx ? 'בערך · ' : '') + (diff < 0 ? 'עבר' : diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'בעוד ' + diff + ' ימים')));
   li.appendChild(dt);
   var tx = el('div', 'tx');
   if (x.link) tx.appendChild(U.link(x.link, x.t)); else tx.appendChild(document.createTextNode(x.t));

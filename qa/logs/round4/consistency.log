@@ -10,26 +10,31 @@ PASS every mapped day: map.html?d= opens on that day
 PASS home "map of the day" link: present on mapped days, absent on days with no place on the map (12, 25, 28.4)
 PASS day view and trip mode: no map link on days with no place on the map
 PASS every flight appears on the agenda of the day it departs and the day it lands
-PASS trip mode "tomorrow" lists exactly the flights departing tomorrow (27.4 does not repeat "at the airport by 20:00" for 28.4)
+PASS trip mode "tomorrow": departures with take-off time; on 27.4 the 01:50 landing is explained and "at the airport by 20:00" is not repeated
 PASS preflight: the four phases are back to back and end on the flight day 12.4
 PASS preflight: the hotel item names every free-cancellation date from the deadlines
 PASS preflight: the visa deadline (8.4), landing time (20:20) and take-off (11:40, AI140) match the flights and deadlines
+PASS 2026-12-04: pack.html says a preview date is active (as the home card and trip mode do)
 PASS 2026-12-04: the deadlines list on pack.html counts down from the same date as the home card
 PASS 2026-12-04: every deadline on the home card shows the same countdown on pack.html
 PASS 2026-12-04: preflight marks the phase that contains the date as "now"
 PASS 2026-12-04: the home checklist link names the preflight phases exactly
+PASS 2027-03-12: pack.html says a preview date is active (as the home card and trip mode do)
 PASS 2027-03-12: the deadlines list on pack.html counts down from the same date as the home card
 PASS 2027-03-12: every deadline on the home card shows the same countdown on pack.html
 PASS 2027-03-12: preflight marks the phase that contains the date as "now"
 PASS 2027-03-12: the home checklist link names the preflight phases exactly
+PASS 2027-04-05: pack.html says a preview date is active (as the home card and trip mode do)
 PASS 2027-04-05: the deadlines list on pack.html counts down from the same date as the home card
 PASS 2027-04-05: every deadline on the home card shows the same countdown on pack.html
 PASS 2027-04-05: preflight marks the phase that contains the date as "now"
 PASS 2027-04-05: the home checklist link names the preflight phases exactly
+PASS 2027-04-11: pack.html says a preview date is active (as the home card and trip mode do)
 PASS 2027-04-11: the deadlines list on pack.html counts down from the same date as the home card
 PASS 2027-04-11: every deadline on the home card shows the same countdown on pack.html
 PASS 2027-04-11: preflight marks the phase that contains the date as "now"
 PASS 2027-04-11: the home checklist link names the preflight phases exactly
+PASS home "what is still open": names every base whose hotel is not chosen or booked (north, Palolem, south, Delhi)
 PASS vaccines: no inputs or buttons in the vaccines list
 PASS vaccines: the same four generic lines (routine, hepatitis A, typhoid, travel clinic)
 PASS vaccines: the clinic appointment is plain text, not a checklist item
@@ -37,4 +42,4 @@ PASS vaccines: ticking the whole preflight list stores only arrangement ids
 PASS home page: no link to the vote demo
 PASS no page errors on any page opened above
 
-38 passed, 0 failed
+43 passed, 0 failed
