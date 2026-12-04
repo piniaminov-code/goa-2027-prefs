@@ -52,7 +52,7 @@ function render() {
   if (st.phase === 'trip' && st.day) {
     var first = st.day.stops.filter(function (s) { return s[1]; })[0];
     item('📱', 'מצב טיול: מה עושים היום', 'trip.html', first ? 'מתחילים: ' + first[1] + ' · ' + G.P[first[0]].n : 'לינה: ' + st.day.night);
-    item('🗺️', 'המפה של היום', 'map.html?d=' + st.day.d);
+    if (st.day.stops.some(function (s) { return G.P[s[0]].ll; })) item('🗺️', 'המפה של היום', 'map.html?d=' + st.day.d);
   } else if (st.phase === 'after') {
     item('📸', 'לגלריה', 'gallery.html');
   } else {
@@ -62,7 +62,7 @@ function render() {
         fmt(d.date) + (d.approx ? ' (בערך)' : '') + ' · ' + (n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים') + (d.cond ? ' · רק אם האפשרות תיבחר' : ''));
     });
     if (st.phase === 'plan') item('📝', 'למלא את השאלון האישי', '#personal-questionnaires', 'כל משפחה, וגם הילדים');
-    item('✅', 'צ׳ק־ליסט לפני הטיסה', 'pack.html#preflight', 'לפי זמנים: חודשיים לפני, חודש לפני, שבוע לפני, יום הטיסה');
+    item('✅', 'צ׳ק־ליסט לפני הטיסה', 'pack.html#preflight', 'לפי זמנים: עד חודשיים לפני, חודשיים עד שבוע לפני, השבוע האחרון, יום הטיסה');
   }
   body.appendChild(ul);
 

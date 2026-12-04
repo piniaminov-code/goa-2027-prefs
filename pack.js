@@ -6,7 +6,8 @@ if (!G || !U) return;
 var el = U.el, KEY = 'goa27pack';
 
 /* ---------- deadlines ---------- */
-var today = new Date(); today.setHours(0, 0, 0, 0);
+// the same "today" as the home card and the preflight checklist (trip-status.js, which honours ?today= previews)
+var S = window.GOA_STATUS, today = S ? S.parse(S.today()) : new Date(); today.setHours(0, 0, 0, 0);
 var ol = document.getElementById('deadlines');
 G.DEADLINES.forEach(function (x) {
   var p = x.date.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), diff = Math.round((d - today) / 864e5);

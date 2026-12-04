@@ -94,6 +94,43 @@ for (const page of PRECACHE.filter(u => /\.html$/.test(u))) {
     await p2.goto(U + 'day.html?d=15', { waitUntil: 'load' });
     check('offline: Google Maps links are still present (they open when the connection is back)', (await p2.$$('a[href^="https://www.google.com/maps/"]')).length > 0);
     await p2.close();
+
+    // ---------- offline: move between the six plan pages by tapping their own links (phone viewport) ----------
+    const nav = await ctx.newPage(); const navErrs = [];
+    nav.on('pageerror', e => navErrs.push(nav.url() + ' ' + e.message));
+    async function tap(sel, want, label) {
+      let ok = false, got = '';
+      try {
+        const a = nav.locator(sel).first();
+        await Promise.all([nav.waitForNavigation({ waitUntil: 'load', timeout: 20000 }), a.click({ timeout: 10000 })]);
+        await nav.waitForTimeout(300);
+        got = await nav.evaluate(([s]) => { const n = document.querySelector(s); return n ? (n.value || n.textContent) : ''; }, [want[0]]);
+        ok = got.includes(want[1]);
+      } catch (e) { got = e.message.split('\n')[0]; }
+      check(`offline tap: ${label}`, ok, ok ? undefined : got.slice(0, 80));
+    }
+    await nav.goto(U + 'index.html?today=2027-04-15', { waitUntil: 'load' });
+    check('offline: the home page has no link to the vote demo', (await nav.$$('a[href*="vote.html"]')).length === 0);
+    // the welcome screen is tapped through once per session, as a person would
+    await nav.locator('#goa-enter').click();
+    await nav.waitForSelector('#goa-splash', { state: 'detached', timeout: 5000 });
+    await tap('#trip-status .ts-next a[href^="trip.html"]', ['#todayBox h3', 'דולפינים'], 'home status → trip mode (same preview date)');
+    await tap('#quick a[href^="day.html"]', ['#dayBox h2', 'דולפינים'], 'trip mode → day view');
+    await tap('#dayBox a[href^="map.html?d=15"]', ['#daySel', '15'], 'day view → that day on the map');
+    await tap('a[href="day.html"]', ['#dayBox h2', ''], 'map → day view');
+    await tap('a[href="trip.html"]', ['#tripLine', 'יום'], 'day view → trip mode');
+    await tap('a[href="index.html"]', ['#trip-status', ''], 'trip mode → home');
+    await tap('#secnav a[href="map.html"]', ['#mapCaption', 'כל גואה'], 'home menu → map');
+    await tap('a[href="index.html"]', ['#trip-status', ''], 'map → home');
+    await tap('#secnav a[href="day.html"]', ['#dayBox h2', ''], 'home menu → day view');
+    await tap('a[href="index.html"]', ['#trip-status', ''], 'day view → home');
+    await tap('#secnav a[href="pack.html"]', ['#preflight', 'צ׳ק־ליסט'], 'home menu → preflight (pack)');
+    await tap('a[href="index.html"]', ['#trip-status', ''], 'pack → home');
+    await tap('#secnav a[href="trip.html"]', ['#tripLine', ''], 'home menu → trip mode');
+    await nav.goto(U + 'vote.html', { waitUntil: 'load' });
+    await tap('a[href="index.html"]', ['#trip-status', ''], 'vote demo (opened directly) → home');
+    check('offline tap tour: no page errors', navErrs.length === 0, navErrs);
+    await nav.close();
   } finally {
     await ctx.setOffline(false).catch(() => {});
     await b.close(); server.close();
