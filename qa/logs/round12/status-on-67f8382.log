@@ -15,6 +15,18 @@ FAIL home fixed list: the Seder (21.4), the only fixed non-flight stop
 FAIL home fixed list: says fixed is not booked
 PASS home at 360 px: no sideways scroll
 PASS home after the trip: no fixed/open lists (nothing left to plan)
+FAIL chips: the Delhi hotel chip does not contradict its name ("not booked"): it says "hotel not settled"  []
+FAIL chip labels: none uses "פתוח" (days 25-26 are titled "יום פתוח") and "fixed" says only the date is fixed  ""
+FAIL chips: a screen reader hears "מצב:" before the status, and the emoji is hidden from it  []
+FAIL chip icons are not the note bullet (💡) or the map button (📌)  []
+FAIL legend also explains the "קבוע" day tag and "רשות"  ""
+FAIL trip mode: the legend comes after today's card, not between the heading and the card
+FAIL big-text mode: status chips and "רשות" grow to at least 14 px  [0,11]
+FAIL home: "still open" comes before "already fixed"  ["ts-open"]
+FAIL home fixed list: the not-booked note comes first and covers flights, hotels and registration  ""
+FAIL home fixed list: a Hebrew word sits between each flight code and its date (no bidi reordering)  []
+FAIL home fixed list: the Seder says only the date is fixed and registration has not opened  []
+PASS old cached trip-data.js without the status rule: day card and home "still open" still render, no errors
 PASS no page errors
 
-5 passed, 13 failed
+6 passed, 24 failed

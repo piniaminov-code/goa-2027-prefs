@@ -1,0 +1,38 @@
+PASS data: trip-data.js exposes a stop status rule and its labels
+PASS data: every stop gets one of idea / fixed / flight / open, never booked
+PASS data: every flight-schedule stop is a flight's take-off or landing, and every flight shows at least one
+PASS data: every lodging base (hotel not chosen or booked) is "open"
+PASS data: optional stops are always ideas
+PASS data: "fixed in plan" only on days the plan marks fixed (the Seder at Chabad, 21.4)
+PASS day view: every stop on all 17 days has exactly one status chip, the one the rule gives
+PASS day view: no day card claims anything is booked or paid
+PASS day view at 360 px: no sideways scroll and no chip outside the screen, on all 17 days
+PASS day.html?d=19: a legend explains the four chips
+PASS day.html?d=19: the legend says plainly that nothing is marked booked yet
+PASS day.html?d=19: the legend toggle is a 44 px tap target
+PASS trip.html?today=2027-04-21: a legend explains the four chips
+PASS trip.html?today=2027-04-21: the legend says plainly that nothing is marked booked yet
+PASS trip.html?today=2027-04-21: the legend toggle is a 44 px tap target
+PASS trip mode (21.4): the Seder at Chabad shows "fixed in plan", the base shows "open"
+PASS home: a "what is already fixed" list exists next to "still open" and "next"
+PASS home fixed list: the trip dates and all four flights from the schedule
+PASS home fixed list: the Seder (21.4), the only fixed non-flight stop
+FAIL home fixed list: says fixed is not booked
+PASS home open list: counts the route stops that are still ideas, by the same rule as the day cards
+PASS home at 360 px: no sideways scroll
+PASS home after the trip: no fixed/open lists (nothing left to plan)
+FAIL chips: the Delhi hotel chip does not contradict its name ("not booked"): it says "hotel not settled"  ["✈️ לפי לוח הטיסות","✈️ לפי לוח הטיסות","🏨 פתוח: טרם נבחר"]
+FAIL chip labels: none uses "פתוח" (days 25-26 are titled "יום פתוח") and "fixed" says only the date is fixed  "לפי לוח הטיסות|פתוח: טרם נבחר|קבוע בתוכנית|רעיון"
+FAIL chips: a screen reader hears "מצב:" before the status, and the emoji is hidden from it  [{"cls":"st-chip st-flight","txt":"✈️ לפי לוח הטיסות","sr":"","hid":""},{"cls":"st-chip st-flight","txt":"✈️ לפי לוח הטיסות","sr":"","hid":""},{"cls":"st-chip st-open","txt":"🏨 פתוח: טרם נבחר","sr":"","hid":""}]
+FAIL chip icons are not the note bullet (💡) or the map button (📌)  ["✈️","🏨","📌","💡"]
+FAIL legend also explains the "קבוע" day tag and "רשות"  "מה הסימונים אומרים💡 רעיון הצעה מהאתר. לא הוזמן, אפשר לשנות.📌 קבוע בתוכנית התאריך קבוע בתוכנית (למשל ליל הסדר). זה לא אומר שהוזמן.✈️ לפי לוח הטיסות שעה מלוח הטיסות שבאתר. האתר לא מציין אם הכרטיסים כב"
+FAIL trip mode: the legend comes after today's card, not between the heading and the card
+FAIL big-text mode: status chips and "רשות" grow to at least 14 px  [11.5,11]
+FAIL home: "still open" comes before "already fixed"  ["ts-closed","ts-open"]
+FAIL home fixed list: the not-booked note comes first and covers flights, hotels and registration  "תאריכי הטיול: 12.4.2027 עד 28.4.2027✈️ AI140 · 12.4 ב־11:40 · נתב״ג ← דלהי, טרמינל 3✈️ AI2495 · 13.4 ב־11:50 · דלהי, טרמינל 3 ← שדה התעופה דבולים (GOI)✈️ AI2510 · 27.4 ב־23:10 · שדה התעופה דבולים (GOI) ← דלהי, טרמינל 3✈️ AI139 · 28.4 ב־04:25 · דלהי, טרמינל 3 ← נתב״ג📌 21.4 · ליל הסדר: בית חב\"ד פאלולם"
+FAIL home fixed list: a Hebrew word sits between each flight code and its date (no bidi reordering)  ["תאריכי הטיול: 12.4.2027 עד 28.4.2027","✈️ AI140 · 12.4 ב־11:40 · נתב״ג ← דלהי, טרמינל 3","✈️ AI2495 · 13.4 ב־11:50 · דלהי, טרמינל 3 ← שדה התעופה דבולים (GOI)","✈️ AI2510 · 27.4 ב־23:10 · שדה התעופה דבולים (GOI) ← דלהי, טרמינל 3","✈️ AI139 · 28.4 ב־04:25 · דלהי, טרמינל 3 ← נתב״ג","📌 21.4 · ליל הסדר: בית חב\"ד פאלולם"]
+FAIL home fixed list: the Seder says only the date is fixed and registration has not opened  ["תאריכי הטיול: 12.4.2027 עד 28.4.2027","✈️ AI140 · 12.4 ב־11:40 · נתב״ג ← דלהי, טרמינל 3","✈️ AI2495 · 13.4 ב־11:50 · דלהי, טרמינל 3 ← שדה התעופה דבולים (GOI)","✈️ AI2510 · 27.4 ב־23:10 · שדה התעופה דבולים (GOI) ← דלהי, טרמינל 3","✈️ AI139 · 28.4 ב־04:25 · דלהי, טרמינל 3 ← נתב״ג","📌 21.4 · ליל הסדר: בית חב\"ד פאלולם"]
+FAIL old cached trip-data.js without the status rule: day card and home "still open" still render, no errors  {"d2":0,"o2":false,"e2":["Cannot read properties of undefined (reading 'idea')","G.stopStatus is not a function"]}
+PASS no page errors
+
+23 passed, 13 failed

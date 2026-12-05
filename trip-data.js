@@ -270,8 +270,8 @@ function dayRoute(day) {
 // Planning status of one stop, from this file only. Nothing on the site says anything was booked or paid,
 // so there is deliberately no "booked" status: adding one is the owner's call.
 //  flight = the stop is a flight's take-off or landing, at the time in the flight schedule
-//  open   = a lodging base whose hotel is not chosen or not booked yet (base:1)
-//  fixed  = a non-optional stop on a day the plan marks fixed (e.g. the Seder), date set but not booked
+//  open   = a lodging base whose hotel is not chosen or not booked yet (base:1): "hotel not settled"
+//  fixed  = a non-optional stop on a day the plan marks fixed (e.g. the Seder): only the DATE is fixed, nothing is booked
 //  idea   = everything else: a suggestion from the site, not booked
 function stopStatus(day, s) {
  var k = s[0], hm = function (x) { return x.split(' · ')[1]; }, dn = function (x) { return +x.split('.')[0]; };
@@ -280,7 +280,7 @@ function stopStatus(day, s) {
  if (day.fixed && !s[3]) return 'fixed';
  return 'idea';
 }
-var STATUS = {flight:{t:'לפי לוח הטיסות',i:'✈️'}, open:{t:'פתוח: טרם נבחר',i:'🏨'}, fixed:{t:'קבוע בתוכנית',i:'📌'}, idea:{t:'רעיון',i:'💡'}};
+var STATUS = {flight:{t:'לפי לוח הטיסות',i:'✈️'}, open:{t:'מלון טרם נסגר',i:'🏨'}, fixed:{t:'תאריך קבוע',i:'📅'}, idea:{t:'רעיון',i:'💭'}};
 
 window.GOA_TRIP = {STATUS:STATUS,stopStatus:stopStatus,P:P,BRING:BRING,KNOWN:KNOWN,FLIGHTS:FLIGHTS,STAGE:STAGE,DAYS:DAYS,RAIN:RAIN,RAIN_RULES:RAIN_RULES,DEADLINES:DEADLINES,PACK:PACK,
  km:km,loc:loc,rloc:rloc,boatLeg:boatLeg,known:known,isFlight:isFlight,airKm:airKm,mapUrl:mapUrl,dirUrl:dirUrl,dayRoute:dayRoute,WD:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳']};

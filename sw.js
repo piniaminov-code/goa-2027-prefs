@@ -7,12 +7,12 @@
    - Versioned files (?v=...): cache first for that exact version; a new ?v= fetches the new file.
    - Nothing a person types is stored here: questionnaire answers are POSTed and never cached; the packing,
      preflight and vote-demo ticks live in localStorage. Bump CACHE when the shell list changes; old caches are deleted on activate. */
-var CACHE = 'goa-shell-v8';
+var CACHE = 'goa-shell-v9';
 var PRECACHE = [
   'index.html', 'route.html', 'pack.html', 'mia.html', 'day.html', 'trip.html', 'map.html', 'vote.html',
-  'plan.css?v=2', 'plan.js?v=2', 'route.js?v=1', 'pack.js?v=3', 'trip-data.js?v=2',
-  'trip-status.js?v=1', 'day-view.js?v=2', 'day.js?v=2', 'trip.js?v=4', 'map.js?v=1', 'vote.js?v=1', 'preflight.js?v=1',
-  'home-status.js?v=4', 'features.css?v=2', 'home.css?v=2',
+  'plan.css?v=2', 'plan.js?v=2', 'route.js?v=1', 'pack.js?v=3', 'trip-data.js?v=3',
+  'trip-status.js?v=1', 'day-view.js?v=3', 'day.js?v=2', 'trip.js?v=5', 'map.js?v=1', 'vote.js?v=1', 'preflight.js?v=1',
+  'home-status.js?v=5', 'features.css?v=3', 'home.css?v=2',
   'pwa.css?v=1', 'pwa.js?v=1', 'manifest.webmanifest', 'favicon.ico',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'personal-questions.js', 'chat.js', 'music.js'

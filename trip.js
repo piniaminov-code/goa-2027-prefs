@@ -9,7 +9,7 @@ var el = U.el, link = U.link;
 var st = S.status(S.today()), list = G.DAYS.map(function (x) { return x.d; });
 var line = document.getElementById('tripLine'), prev = document.getElementById('previewBox');
 var todayBox = document.getElementById('todayBox'), tomBox = document.getElementById('tomBox'), quick = document.getElementById('quick');
-todayBox.parentNode.insertBefore(D.legend(), todayBox);   // what idea / fixed / flight / open mean
+todayBox.parentNode.insertBefore(D.legend(), todayBox.nextSibling);   // what the status chips mean, after today's card
 
 // big text toggle
 var KEY = 'goa27_bigtext', big = document.getElementById('bigText');

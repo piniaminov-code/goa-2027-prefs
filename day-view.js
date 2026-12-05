@@ -67,9 +67,8 @@ function render(x, opts) {
     var main = el('div', 'ag-main'), line = el('div', 'ag-name');
     var nm = (seen[k] && p.sn) ? p.sn : p.n; seen[k] = 1;
     if (p.u) line.appendChild(link(p.u, nm)); else line.appendChild(el('span', '', nm));
-    var stc = G.stopStatus(x, s), chip = el('span', 'st-chip st-' + stc, G.STATUS[stc].i + ' ' + G.STATUS[stc].t);
-    line.appendChild(chip);
-    if (s[3]) line.appendChild(el('span', 'opt-tag', 'רשות'));
+    if (G.stopStatus) line.appendChild(chip(G.stopStatus(x, s)));   // guard: an old cached trip-data.js has no status rule
+    if (s[3]) { var ot = el('span', 'opt-tag', 'רשות'); ot.insertBefore(el('span', 'sr-only', ', '), ot.firstChild); line.appendChild(ot); }
     main.appendChild(line);
     if (s[2]) main.appendChild(el('p', 'ag-note', s[2]));
     var m = link(G.mapUrl(k), '🗺️', 'ag-map'); m.setAttribute('aria-label', 'פתיחה בגוגל מפות: ' + p.n);
@@ -100,13 +99,24 @@ function render(x, opts) {
   return card;
 }
 
-// the key for the status chips, shown above the day cards
+// one status chip: the emoji is decoration, the words carry the meaning ("מצב:" is read before them)
+function chip(k) {
+  var c = el('span', 'st-chip st-' + k);
+  c.appendChild(el('span', 'sr-only', ', מצב: '));
+  c.appendChild(el('span', '', G.STATUS[k].i)).setAttribute('aria-hidden', 'true');
+  c.appendChild(document.createTextNode(' ' + G.STATUS[k].t));
+  return c;
+}
+// the key for the status chips and the other tags on a day card
 function legend() {
   var d = el('details', 'st-legend'), ul = el('ul');
-  d.appendChild(el('summary', '', 'מה הסימונים אומרים'));
-  [['idea', 'הצעה מהאתר. לא הוזמן, אפשר לשנות.'], ['fixed', 'התאריך קבוע בתוכנית (למשל ליל הסדר). זה לא אומר שהוזמן.'],
+  d.appendChild(el('summary', '', 'מה אומרים סימוני המצב (רעיון, תאריך קבוע, טיסה, מלון)'));
+  if (!G.STATUS) return d;
+  [['idea', 'הצעה מהאתר. לא הוזמן, אפשר לשנות.'], ['fixed', 'רק התאריך קבוע בתוכנית (למשל ליל הסדר). זה לא אומר שנרשמנו או שמשהו הוזמן.'],
    ['flight', 'שעה מלוח הטיסות שבאתר. האתר לא מציין אם הכרטיסים כבר נקנו.'], ['open', 'מלון שעוד לא נבחר או לא הוזמן.']]
-    .forEach(function (r) { var li = el('li'); li.appendChild(el('span', 'st-chip st-' + r[0], G.STATUS[r[0]].i + ' ' + G.STATUS[r[0]].t)); li.appendChild(document.createTextNode(' ' + r[1])); ul.appendChild(li); });
+    .forEach(function (r) { var li = el('li'); li.appendChild(chip(r[0])); li.appendChild(document.createTextNode(' ' + r[1])); ul.appendChild(li); });
+  var t1 = el('li'); t1.appendChild(el('span', 'fixed', 'קבוע')); t1.appendChild(document.createTextNode(' ליד שם היום: היום עצמו לא זז (טיסה או חג). עצירות בתוכו עדיין יכולות להיות רעיון.')); ul.appendChild(t1);
+  var t2 = el('li'); t2.appendChild(el('span', 'opt-tag', 'רשות')); t2.appendChild(document.createTextNode(' אפשר לדלג.')); ul.appendChild(t2);
   ul.appendChild(el('li', 'st-none', 'מוזמן: אף פריט עוד לא מסומן באתר כמוזמן או משולם.'));
   d.appendChild(ul);
   return d;
