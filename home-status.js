@@ -68,11 +68,28 @@ function render() {
 
   // 4. what is still open (only what the site itself marks as not decided yet)
   if (st.phase !== 'after') {
+    // closed: what the plan already fixes, built from trip-data.js. Fixed is not booked: the site says nothing was booked.
+    var cl = el('details', 'ts-closed');
+    cl.appendChild(el('summary', '', 'מה כבר קבוע'));
+    var cu = el('ul');
+    cu.appendChild(el('li', '', 'תאריכי הטיול: ' + fmt(S.START) + ' עד ' + fmt(S.END)));
+    G.FLIGHTS.forEach(function (f) { cu.appendChild(el('li', '', '✈️ ' + f.code + ' · ' + f.dep.replace(' · ', ' ב־') + ' · ' + G.P[f.from].n + ' ← ' + G.P[f.to].n)); });
+    G.DAYS.forEach(function (x) {
+      x.stops.forEach(function (s) { if (G.stopStatus(x, s) === 'fixed') cu.appendChild(el('li', '', '📌 ' + x.d + '.4 · ' + x.t + ': ' + G.P[s[0]].n)); });
+    });
+    cl.appendChild(cu);
+    cl.appendChild(el('p', 'ts-note', 'קבוע בתוכנית זה לא בהכרח הוזמן: האתר עוד לא מסמן שום דבר כמוזמן או משולם.'));
+    body.appendChild(cl);
+
     var open = el('details', 'ts-open');
     open.appendChild(el('summary', '', 'מה עוד פתוח'));
     var ol = el('ul');
     ['המלונות בצפון, בפאלולם ובסיום בדרום טרם נבחרו', 'המלון בדלהי טרם הוזמן', 'הרישום לליל הסדר בחב״ד פאלולם טרם נפתח', 'תאריכי Spirit of Goa Festival 2027 טרם פורסמו', 'זמני נסיעה שמסומנים ❓ במסלול לא נבדקו']
       .forEach(function (t) { ol.appendChild(el('li', '', t)); });
+    // everything else on the route is still an idea (same rule as the day cards)
+    var ideas = 0, opt = 0;
+    G.DAYS.forEach(function (x) { x.stops.forEach(function (s) { if (G.stopStatus(x, s) === 'idea') { ideas++; if (s[3]) opt++; } }); });
+    ol.appendChild(el('li', '', 'במסלול היומי ' + ideas + ' עצירות הן רעיון בלבד (מתוכן ' + opt + ' רשות), עד שיוחלט עליהן'));
     open.appendChild(ol);
     body.appendChild(open);
   }

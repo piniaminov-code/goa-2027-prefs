@@ -1,0 +1,26 @@
+PASS data: trip-data.js exposes a stop status rule and its labels
+PASS data: every stop gets one of idea / fixed / flight / open, never booked
+PASS data: every flight-schedule stop is a flight's take-off or landing, and every flight shows at least one
+PASS data: every lodging base (hotel not chosen or booked) is "open"
+PASS data: optional stops are always ideas
+PASS data: "fixed in plan" only on days the plan marks fixed (the Seder at Chabad, 21.4)
+PASS day view: every stop on all 17 days has exactly one status chip, the one the rule gives
+PASS day view: no day card claims anything is booked or paid
+PASS day view at 360 px: no sideways scroll and no chip outside the screen, on all 17 days
+PASS day.html?d=19: a legend explains the four chips
+PASS day.html?d=19: the legend says plainly that nothing is marked booked yet
+PASS day.html?d=19: the legend toggle is a 44 px tap target
+PASS trip.html?today=2027-04-21: a legend explains the four chips
+PASS trip.html?today=2027-04-21: the legend says plainly that nothing is marked booked yet
+PASS trip.html?today=2027-04-21: the legend toggle is a 44 px tap target
+PASS trip mode (21.4): the Seder at Chabad shows "fixed in plan", the base shows "open"
+PASS home: a "what is already fixed" list exists next to "still open" and "next"
+PASS home fixed list: the trip dates and all four flights from the schedule
+PASS home fixed list: the Seder (21.4), the only fixed non-flight stop
+PASS home fixed list: says fixed is not booked
+PASS home open list: counts the route stops that are still ideas, by the same rule as the day cards
+PASS home at 360 px: no sideways scroll
+PASS home after the trip: no fixed/open lists (nothing left to plan)
+PASS no page errors
+
+24 passed, 0 failed

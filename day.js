@@ -6,6 +6,7 @@ var G = window.GOA_TRIP, U = window.GOA_PLAN, S = window.GOA_STATUS, D = window.
 if (!G || !U || !S || !D) return;
 var el = U.el;
 var strip = document.getElementById('dayStrip'), box = document.getElementById('dayBox'), pos = document.getElementById('dayPos');
+box.parentNode.insertBefore(D.legend(), box);   // what idea / fixed / flight / open mean
 var prevB = document.getElementById('prevDay'), nextB = document.getElementById('nextDay');
 document.getElementById('pager').hidden = false;
 var st = S.status(S.today()), list = G.DAYS.map(function (x) { return x.d; });

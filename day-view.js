@@ -67,6 +67,8 @@ function render(x, opts) {
     var main = el('div', 'ag-main'), line = el('div', 'ag-name');
     var nm = (seen[k] && p.sn) ? p.sn : p.n; seen[k] = 1;
     if (p.u) line.appendChild(link(p.u, nm)); else line.appendChild(el('span', '', nm));
+    var stc = G.stopStatus(x, s), chip = el('span', 'st-chip st-' + stc, G.STATUS[stc].i + ' ' + G.STATUS[stc].t);
+    line.appendChild(chip);
     if (s[3]) line.appendChild(el('span', 'opt-tag', 'רשות'));
     main.appendChild(line);
     if (s[2]) main.appendChild(el('p', 'ag-note', s[2]));
@@ -98,5 +100,17 @@ function render(x, opts) {
   return card;
 }
 
-window.GOA_DAY = { render: render, find: find, wd: wd, flightsOn: flightsOn, keep: keep };
+// the key for the status chips, shown above the day cards
+function legend() {
+  var d = el('details', 'st-legend'), ul = el('ul');
+  d.appendChild(el('summary', '', 'מה הסימונים אומרים'));
+  [['idea', 'הצעה מהאתר. לא הוזמן, אפשר לשנות.'], ['fixed', 'התאריך קבוע בתוכנית (למשל ליל הסדר). זה לא אומר שהוזמן.'],
+   ['flight', 'שעה מלוח הטיסות שבאתר. האתר לא מציין אם הכרטיסים כבר נקנו.'], ['open', 'מלון שעוד לא נבחר או לא הוזמן.']]
+    .forEach(function (r) { var li = el('li'); li.appendChild(el('span', 'st-chip st-' + r[0], G.STATUS[r[0]].i + ' ' + G.STATUS[r[0]].t)); li.appendChild(document.createTextNode(' ' + r[1])); ul.appendChild(li); });
+  ul.appendChild(el('li', 'st-none', 'מוזמן: אף פריט עוד לא מסומן באתר כמוזמן או משולם.'));
+  d.appendChild(ul);
+  return d;
+}
+
+window.GOA_DAY = { legend: legend, render: render, find: find, wd: wd, flightsOn: flightsOn, keep: keep };
 })();

@@ -9,20 +9,21 @@
 .ts-h{margin:4px 0 6px;font-size:16px;color:#ffd166}
 .ts-next{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ts-go{display:flex;align-items:center;gap:10px;min-height:52px;padding:9px 12px;border-radius:14px;border:1px solid #19f0ff55;background:#19f0ff10;color:#fff;text-decoration:none}
-.ts-go:focus-visible,.ts-tiles a:focus-visible,.ts-open summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.ts-go:focus-visible,.ts-tiles a:focus-visible,.ts-open summary:focus-visible,.ts-closed summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .ts-i{font-size:24px;line-height:1;flex:0 0 auto}
 .ts-t{min-width:0;display:flex;flex-direction:column;gap:1px}
 .ts-t b{font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
 .ts-t small{font-size:13px;color:#cdb8ff;line-height:1.35}
-.ts-open{margin:12px 0 0;border-radius:12px;border:1px dashed #ffd16677;background:#ffd1660d}
-.ts-open summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none;padding:6px 12px;font-weight:700;font-size:15px;color:#ffe3a1}
-.ts-open ul{margin:0 0 10px;padding:0 30px 0 12px;font-size:14.5px;color:#eee6ff}
-.ts-open li{margin:4px 0}
+.ts-open,.ts-closed{margin:12px 0 0;border-radius:12px;border:1px dashed #ffd16677;background:#ffd1660d}
+.ts-open summary,.ts-closed summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none;padding:6px 12px;font-weight:700;font-size:15px;color:#ffe3a1}
+.ts-open ul,.ts-closed ul{margin:0 0 10px;padding:0 30px 0 12px;font-size:14.5px;color:#eee6ff}
+.ts-open li,.ts-closed li{margin:4px 0}
 .ts-preview{margin:10px 0 0;font-size:13px;color:#ffd166}
 .ts-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0 0}
 .ts-tiles a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 6px;border-radius:14px;border:1px solid #ffffff33;background:#ffffff0d;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;text-align:center;line-height:1.25}
 .ts-tiles a span{font-size:22px}
 .ts-tiles a small{font-weight:500;font-size:12px;color:#cdb8ff}
-.ts-open summary::-webkit-details-marker{display:none}
-.ts-open summary:after{content:' ▾';margin-inline-start:6px}
-.ts-open[open] summary:after{content:' ▴'}
+.ts-open summary::-webkit-details-marker,.ts-closed summary::-webkit-details-marker{display:none}
+.ts-open summary:after,.ts-closed summary:after{content:' ▾';margin-inline-start:6px}
+.ts-open[open] summary:after,.ts-closed[open] summary:after{content:' ▴'}
+.ts-note{margin:0 12px 10px;font-size:13px;color:#ffe3a1}
